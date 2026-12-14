@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="合作飞行棋">
+<title>合作闯关飞行棋</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--page, #2b2350);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; touch-action: manipulation;
+    -webkit-user-select: none; user-select: none;
+    transition: background .4s;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; }
+  input { font-family: inherit; }
+  #stage {
+    width: 1180px; height: 820px; flex: none;
+    border-radius: 28px; background: var(--bg);
+    display: grid; grid-template-columns: 760px 1fr; grid-template-rows: 100%; gap: 20px; padding: 24px;
+    position: relative; transform-origin: center center;
+    transition: background .4s;
+  }
+  /* ---------- 棋盘 ---------- */
+  .board-wrap {
+    background: var(--board); border-radius: 28px; padding: 14px;
+    box-shadow: 0 8px 0 var(--boardShadow), 0 12px 24px rgba(0,0,0,.15);
+  }
+  .board {
+    width: 100%; height: 100%;
+    display: grid; grid-template-columns: repeat(11, 1fr); grid-template-rows: repeat(11, 1fr); gap: 4px;
+  }
+  .cell {
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 26px; position: relative; box-shadow: inset 0 -4px 0 rgba(0,0,0,.12);
+  }
+  .cell .ci { opacity: .95; }
+  .cell.task { background: #fff !important; border: 4px dashed #ff9f1c; }
+  .cell.trap { background: var(--trapBg) !important; }
+  .cell.stuck, .cell.wind { background: #868e96 !important; box-shadow: inset 0 0 0 3px #ff6b6b, inset 0 -4px 0 rgba(0,0,0,.15); }
+  .cell.event { background: linear-gradient(135deg,#ffe066,#ffa94d) !important; box-shadow: inset 0 0 0 3px #fff, inset 0 -4px 0 rgba(0,0,0,.15); }
+  .cell.jump { background: linear-gradient(135deg,#a5d8ff,#d0bfff) !important; }
+  .cell .ci small { position: absolute; left: 0; right: 0; bottom: 1px; font-size: 11px; font-weight: 900; color: #3a2e6e; text-align: center; }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; font-size: 13px; font-weight: 800; background: rgba(255,255,255,.55); color: #333; border-radius: 12px; padding: 4px 10px; width: 82%; }
+  .tk.frozen { filter: grayscale(.7) brightness(.85); }
+  .tk.frozen::after { content: '⛓️'; position: absolute; left: -8px; top: -8px; font-size: 14px; }
+  .pk[disabled] { opacity: .45; }
+  .evcard { width: 460px; text-align: center; animation: flipin .45s ease-out; }
+  @keyframes flipin { from { transform: perspective(800px) rotateY(90deg) scale(.8); opacity: 0; } }
+  .evcard .evtag { display: inline-block; background: var(--pc); color: #fff; font-weight: 900; font-size: 16px; padding: 4px 14px; border-radius: 999px; }
+  .evcard .evico { font-size: 92px; line-height: 1.2; margin: 6px 0; }
+  .evcard h2 { color: #3a2e6e; font-size: 30px; margin-bottom: 6px; }
+  .evcard p { font-size: 20px; color: #555; font-weight: 700; line-height: 1.5; margin-bottom: 14px; }
+  .evcard .btn { width: 100%; }
+  .cell.start { background: var(--start) !important; color: #fff; font-size: 15px; font-weight: 900; }
+  .cell.home-edge { outline: 3px solid #fff; }
+  .tks {
+    position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 2px; z-index: 2; pointer-events: none;
+  }
+  .tk {
+    width: 38px; height: 38px; border-radius: 50%; border: 3px solid #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 18px; position: relative;
+    box-shadow: 0 3px 6px rgba(0,0,0,.35); pointer-events: auto;
+  }
+  .tks.many .tk { width: 28px; height: 28px; font-size: 13px; border-width: 2px; }
+  .tk b {
+    position: absolute; right: -6px; bottom: -6px; background: #fff; color: #333; font-size: 11px;
+    width: 17px; height: 17px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  }
+  .tk.can { animation: pulse 0.9s ease-in-out infinite; z-index: 5; }
+  @keyframes pulse { 50% { transform: scale(1.18); box-shadow: 0 0 0 4px #fff, 0 0 18px 6px #ffe066; } }
+  .mon {
+    position: absolute; top: -12px; right: -10px; font-size: 38px; z-index: 4; pointer-events: none;
+    filter: drop-shadow(0 4px 4px rgba(0,0,0,.4)); animation: bob 1.2s ease-in-out infinite;
+  }
+  @keyframes bob { 50% { transform: translateY(-5px); } }
+
+  .center {
+    grid-column: 2 / 11; grid-row: 2 / 11; border-radius: 22px; background: var(--center);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    position: relative; overflow: hidden; color: var(--ctext);
+  }
+  .home-ico { font-size: 80px; line-height: 1; filter: drop-shadow(0 6px 6px rgba(0,0,0,.2)); }
+  .home-name { font-size: 28px; font-weight: 900; }
+  .deco { position: absolute; font-size: 40px; opacity: .9; }
+  .bay {
+    width: 82%; background: rgba(255,255,255,.55); border-radius: 18px; padding: 8px 12px; color: #333;
+    min-height: 64px;
+  }
+  .bay-t { font-size: 15px; font-weight: 800; margin-bottom: 4px; color: #444; }
+  .bay-c { display: flex; flex-wrap: wrap; gap: 6px; min-height: 38px; align-items: center; }
+  .bay-c .tk { width: 36px; height: 36px; font-size: 17px; }
+  .bay-empty { font-size: 14px; color: #888; }
+
+  /* ---------- 右侧面板 ---------- */
+  .side { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; }
+  .stat { display: inline-block; margin: 4px 6px 0 0; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 900; }
+  .card { background: #fff; border-radius: 22px; padding: 12px 16px; box-shadow: 0 6px 0 rgba(0,0,0,.08); }
+  .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .badge { background: #ff9f1c; color: #fff; font-weight: 900; font-size: 16px; padding: 5px 12px; border-radius: 999px; }
+  .ttl { font-size: 22px; font-weight: 900; color: #3a2e6e; line-height: 1.1; }
+  .ttl small { display: block; font-size: 13px; color: #888; font-weight: 700; margin-top: 2px; }
+  .timer { margin-left: auto; font-size: 20px; font-weight: 900; color: #3a2e6e; font-variant-numeric: tabular-nums; }
+  .tools { display: flex; gap: 8px; width: 100%; }
+  .tools button {
+    flex: 1; background: #f1f3f5; border-radius: 12px; padding: 8px 4px; font-size: 15px; font-weight: 800; color: #3a2e6e;
+  }
+  .race-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+  .rl { width: 104px; font-size: 14px; font-weight: 800; color: #444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar { flex: 1; height: 18px; background: #eee; border-radius: 999px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 999px; transition: width .3s; }
+  .fill.team { background: linear-gradient(90deg, #51cf66, #94d82d); }
+  .fill.monf { background: repeating-linear-gradient(45deg, #845ef7 0 8px, #b197fc 8px 16px); }
+  .rv { width: 52px; text-align: right; font-size: 14px; font-weight: 900; color: #3a2e6e; }
+  .race-tip { font-size: 12px; color: #888; margin-top: 4px; }
+  .players { display: flex; gap: 8px; }
+  .player {
+    flex: 1; min-width: 0; border-radius: 16px; padding: 6px 4px; text-align: center; background: #f5f5f5;
+    border: 4px solid transparent;
+  }
+  .player.active { border-color: var(--pc); background: #fff; box-shadow: 0 0 0 3px rgba(0,0,0,.04); }
+  .player .face { font-size: 32px; line-height: 1.1; }
+  .player .name { font-weight: 900; color: #333; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .player .info { font-size: 12px; color: #777; white-space: nowrap; }
+  .player .dotc { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--pc); margin-right: 3px; }
+  .act { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .turn { font-size: 19px; color: #3a2e6e; font-weight: 900; margin-bottom: 10px; }
+  .dice-area { display: flex; align-items: center; gap: 14px; }
+  .dice {
+    width: 96px; height: 96px; flex: none; border-radius: 22px; background: #fff; border: 5px solid #3a2e6e;
+    display: grid; grid-template: repeat(3,1fr) / repeat(3,1fr); padding: 10px; box-shadow: 0 7px 0 #3a2e6e;
+  }
+  .dice.sm { width: 64px; height: 64px; border-radius: 16px; padding: 6px; border-width: 4px; box-shadow: 0 5px 0 #3a2e6e; }
+  .dice i { display: block; }
+  .dice i.dot { width: 16px; height: 16px; border-radius: 50%; background: #ff6b6b; place-self: center; }
+  .dice.sm i.dot { width: 11px; height: 11px; }
+  .dice .dq { grid-column: 1/4; grid-row: 1/4; place-self: center; font-size: 44px; font-weight: 900; color: #3a2e6e; }
+  .dice.sm .dq { font-size: 30px; }
+  .btn {
+    border-radius: 18px; padding: 14px; font-size: 22px; font-weight: 900; color: #fff;
+    transition: transform .08s;
+  }
+  .btn:active { transform: translateY(3px); }
+  .btn-roll { flex: 1; background: #ff6b6b; box-shadow: 0 6px 0 #c92a2a; font-size: 26px; padding: 22px 10px; }
+  .btn[disabled] { opacity: .5; }
+  .pick { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; flex: 1; padding: 2px; }
+  .pk {
+    display: flex; align-items: center; gap: 8px; text-align: left; background: #f8f9fa; border-radius: 14px;
+    padding: 9px 12px; font-size: 17px; font-weight: 800; color: #333; border: 3px solid var(--pc);
+  }
+  .pk small { color: #888; font-weight: 700; margin-left: auto; }
+  .pk .dotc { width: 14px; height: 14px; border-radius: 50%; background: var(--pc); flex: none; }
+  .pk.gift { border-style: dashed; background: #fff; }
+  .hint { font-size: 14px; color: #888; margin-top: 6px; }
+  .log { font-size: 14px; color: #555; line-height: 1.55; min-height: 66px; }
+  .log div:first-child { color: #3a2e6e; font-weight: 800; font-size: 15px; }
+
+  /* ---------- 弹窗 ---------- */
+  #overlay { position: absolute; inset: 0; z-index: 50; display: none; }
+  #overlay.on { display: flex; align-items: center; justify-content: center; background: rgba(20,10,50,.45); border-radius: 28px; }
+  .mcard {
+    background: #fff; border-radius: 30px; padding: 22px 26px; box-shadow: 0 24px 50px rgba(0,0,0,.4);
+    border: 6px solid var(--pc, #ff9f1c); max-height: 780px; overflow: auto;
+    animation: pop .25s ease-out;
+  }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } }
+  .qcard { width: 940px; display: grid; grid-template-columns: 1fr 300px; gap: 22px; }
+  .qhead { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .tag { background: var(--pc, #ff9f1c); color: #fff; font-weight: 900; padding: 5px 14px; border-radius: 999px; font-size: 17px; }
+  .mini { background: #f1f3f5; border-radius: 12px; padding: 6px 12px; font-size: 16px; font-weight: 800; color: #3a2e6e; }
+  .intro { font-size: 16px; color: #e8590c; font-weight: 800; margin-bottom: 6px; }
+  .qtext { font-size: 34px; font-weight: 900; color: #3a2e6e; line-height: 1.45; margin: 6px 0 10px; }
+  .qtext.long { font-size: 25px; }
+  .qb {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 54px; height: 50px; padding: 0 6px;
+    border: 4px solid #e03131; border-radius: 10px; color: #e03131; background: #fff5f5; vertical-align: middle;
+  }
+  .qc { display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px; border: 4px solid #e03131; border-radius: 50%; color: #e03131; vertical-align: middle; }
+  .qvis { display: flex; justify-content: center; align-items: center; min-height: 40px; }
+  .qemoji { font-size: 64px; }
+  .row-emoji { font-size: 46px; letter-spacing: 4px; text-align: center; line-height: 1.3; }
+  .lr { display: flex; justify-content: space-between; font-size: 15px; color: #888; font-weight: 800; padding: 0 6px; }
+  .seq { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .sq { min-width: 64px; height: 64px; padding: 0 6px; border-radius: 14px; background: #e7f5ff; color: #1c7ed6; font-size: 30px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .sq.q { background: #fff5f5; color: #e03131; border: 4px solid #e03131; }
+  .qside { display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+  .kp-disp {
+    height: 66px; border-radius: 16px; background: #f1f3f5; font-size: 40px; font-weight: 900; color: #3a2e6e;
+    display: flex; align-items: center; justify-content: center; border: 4px solid #dee2e6;
+  }
+  .kp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .kp button {
+    height: 62px; border-radius: 16px; background: #e7f5ff; color: #1c7ed6; font-size: 30px; font-weight: 900;
+    box-shadow: 0 5px 0 #a5d8ff;
+  }
+  .kp button:active { transform: translateY(3px); box-shadow: 0 2px 0 #a5d8ff; }
+  .kp button.ok { background: #51cf66; color: #fff; box-shadow: 0 5px 0 #2b8a3e; }
+  .kp button.del { background: #fff4e6; color: #e8590c; box-shadow: 0 5px 0 #ffd8a8; }
+  .chs { display: flex; flex-direction: column; gap: 10px; }
+  .ch {
+    min-height: 70px; border-radius: 18px; background: #e7f5ff; color: #1c7ed6; font-size: 32px; font-weight: 900;
+    box-shadow: 0 5px 0 #a5d8ff; padding: 6px;
+  }
+  .ch.txt { font-size: 26px; }
+  .ch.okb { background: #51cf66; color: #fff; box-shadow: 0 5px 0 #2b8a3e; font-size: 26px; }
+  .ch.nob { background: #ff8787; color: #fff; box-shadow: 0 5px 0 #c92a2a; font-size: 26px; }
+  .qfoot { font-size: 14px; color: #888; margin-top: 10px; }
+  .fb { text-align: center; display: flex; flex-direction: column; gap: 10px; justify-content: center; height: 100%; }
+  .fb-big { font-size: 34px; font-weight: 900; }
+  .fb.ok .fb-big { color: #2b8a3e; }
+  .fb.no .fb-big { color: #e03131; }
+  .fb .ansl { font-size: 22px; font-weight: 800; color: #333; }
+  .fb .ansl b { color: #e03131; font-size: 30px; }
+  .tip { background: #fff9db; border-radius: 14px; padding: 10px 12px; font-size: 17px; color: #5c3d00; text-align: left; line-height: 1.5; }
+  .eff { font-size: 17px; font-weight: 800; color: #3a2e6e; }
+  .btn-go { background: #ff9f1c; box-shadow: 0 6px 0 #d9480f; }
+
+  /* 设置页 */
+  .setup { width: 1100px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; padding: 16px 26px; --pc: #ff9f1c; }
+  .setup h1 { grid-column: 1/3; font-size: 30px; margin-bottom: 6px; color: #3a2e6e; text-align: center; }
+  .setup h1 small { display: block; font-size: 15px; color: #888; font-weight: 700; margin-top: 4px; }
+  .sec { margin-bottom: 10px; }
+  .sec-t { font-size: 17px; font-weight: 900; color: #3a2e6e; margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    background: #f1f3f5; border-radius: 14px; padding: 9px 14px; font-size: 16px; font-weight: 800; color: #555;
+    border: 3px solid transparent;
+  }
+  .chip.on { background: #fff4e6; border-color: #ff9f1c; color: #d9480f; }
+  .chip.sm { font-size: 14px; padding: 7px 10px; }
+  .themes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .th {
+    border-radius: 16px; padding: 8px 4px; font-size: 14px; font-weight: 900; color: #333; border: 4px solid transparent;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .th span { font-size: 30px; }
+  .th { text-shadow: 0 0 4px #fff, 0 0 8px #fff; }
+  .th.on { border-color: #ff9f1c; box-shadow: 0 0 0 3px #fff inset; }
+  .prow { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .prow .av { font-size: 30px; width: 54px; height: 50px; border-radius: 14px; background: #f1f3f5; border: 4px solid var(--pc); }
+  .prow input {
+    flex: 1; min-width: 0; height: 50px; border-radius: 14px; border: 3px solid #dee2e6; font-size: 20px; padding: 0 12px;
+    font-weight: 800; color: #333; -webkit-user-select: text; user-select: text;
+  }
+  .prow .role { width: 74px; height: 50px; border-radius: 14px; font-size: 17px; font-weight: 900; color: #fff; }
+  .role.kid { background: #ff922b; }
+  .role.adult { background: #4dabf7; }
+  .prow .del { width: 44px; height: 50px; border-radius: 14px; background: #f1f3f5; font-size: 20px; color: #999; }
+  .addp { background: #f1f3f5; border-radius: 14px; padding: 10px; width: 100%; font-size: 16px; font-weight: 800; color: #555; border: 3px dashed #ced4da; }
+  .est { background: #f3f0ff; border-radius: 14px; padding: 10px 14px; font-size: 16px; color: #5f3dc4; font-weight: 800; margin-bottom: 12px; }
+  .btn-start { width: 100%; background: #ff6b6b; box-shadow: 0 6px 0 #c92a2a; font-size: 28px; padding: 18px; }
+  .endcard { width: 620px; text-align: center; display: flex; flex-direction: column; gap: 12px; }
+  .endcard .big { font-size: 90px; line-height: 1; }
+  .endcard h2 { font-size: 36px; color: #3a2e6e; }
+  .endcard .stars { font-size: 50px; letter-spacing: 6px; }
+  .endcard .sum { font-size: 18px; color: #555; font-weight: 700; }
+  .pst { display: flex; gap: 8px; justify-content: center; }
+  .pst div { background: #f8f9fa; border-radius: 14px; padding: 8px 12px; font-size: 15px; font-weight: 800; color: #444; }
+  .endbtns { display: flex; gap: 10px; }
+  .endbtns .btn { flex: 1; font-size: 20px; }
+  .b-blue { background: #4dabf7; box-shadow: 0 6px 0 #1c7ed6; }
+  .b-green { background: #51cf66; box-shadow: 0 6px 0 #2b8a3e; }
+  .b-gray { background: #adb5bd; box-shadow: 0 6px 0 #868e96; }
+  .menu { width: 420px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+  .menu h2 { color: #3a2e6e; font-size: 28px; }
+  .menu .rules { text-align: left; font-size: 15px; color: #555; line-height: 1.7; background: #f8f9fa; border-radius: 14px; padding: 10px 14px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="board-wrap"><div class="board" id="board"></div></div>
+  <div class="side" id="side"></div>
+  <div id="overlay"></div>
+</div>
+
+<script>
+'use strict';
+/* =================== 工具 =================== */
+const $ = s => document.querySelector(s);
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const B = '<span class="qb">?</span>';
+const C = '<span class="qc">?</span>';
+
+/* =================== 主题 =================== */
+const THEMES = {
+  forest: { name: '森林大冒险', icon: '🌳', page: '#2b2350', bg: 'linear-gradient(160deg,#bfe9ff 0%,#d9f7d0 55%,#fff6c9 100%)', board: '#fffdf5', boardShadow: '#e6d9a8', center: 'linear-gradient(135deg,#a5e3a5,#7ccf9c)', ctext: '#2f4a2f', cells: ['#ff8a8a', '#ffd35c', '#7cc4ff', '#8be08b'], trapBg: '#6b5b95', start: '#ff5d8f', home: '🏰', homeName: '彩虹城堡', monster: '👾', monsterName: '乌云怪', boost: '🚀', boostName: '火箭加速', trap: '🕳️', trapName: '陷阱洞', stuck: '🕸️', stuckName: '蜘蛛网', wind: '🌪️', windName: '龙卷风', jump: '🌈', jumpName: '彩虹桥', deco: ['🌳', '☁️', '🍄', '🌈'] },
+  space: { name: '太空探险', icon: '🪐', page: '#070b24', bg: 'linear-gradient(160deg,#141e4f 0%,#3a1c71 60%,#6a2c91 100%)', board: '#232f6e', boardShadow: '#0f1640', center: 'radial-gradient(circle at 50% 40%,#3b4bb0,#151c4e)', ctext: '#e8ecff', cells: ['#ff6b9d', '#ffd43b', '#4dd4ff', '#b197fc'], trapBg: '#0b0f2a', start: '#ff922b', home: '🪐', homeName: '星星基地', monster: '👽', monsterName: '外星大盗', boost: '🌠', boostName: '流星加速', trap: '🌀', trapName: '黑洞', stuck: '🧊', stuckName: '冰冻陨石', wind: '☄️', windName: '流星雨', jump: '🌌', jumpName: '虫洞', deco: ['⭐', '🌙', '🛸', '✨'] },
+  ocean: { name: '海底寻宝', icon: '🐠', page: '#0b3d6e', bg: 'linear-gradient(180deg,#b3ecff 0%,#5cc6f2 55%,#2b7bd6 100%)', board: '#eaf9ff', boardShadow: '#a9dcf0', center: 'linear-gradient(180deg,#4fc3f7,#1976d2)', ctext: '#ffffff', cells: ['#ff8fa3', '#ffe066', '#63e6be', '#91a7ff'], trapBg: '#264653', start: '#f76707', home: '🐚', homeName: '珍珠宫殿', monster: '🦈', monsterName: '大鲨鱼', boost: '🐬', boostName: '海豚助力', trap: '🌀', trapName: '大漩涡', stuck: '🦑', stuckName: '章鱼缠住', wind: '🌊', windName: '大浪', jump: '🐋', jumpName: '鲸鱼快车', deco: ['🐠', '🐙', '🦀', '🌊'] },
+  candy: { name: '糖果王国', icon: '🍭', page: '#5a2a4a', bg: 'linear-gradient(160deg,#ffd6e8 0%,#ffeef5 50%,#fff3c4 100%)', board: '#fff8fb', boardShadow: '#f5c2d7', center: 'linear-gradient(135deg,#ffc2dd,#ffa8c5)', ctext: '#7a2850', cells: ['#ff8cc6', '#ffd43b', '#74c0fc', '#b2f2bb'], trapBg: '#a0522d', start: '#e64980', home: '🎂', homeName: '蛋糕城堡', monster: '🐜', monsterName: '贪吃蚂蚁', boost: '🍭', boostName: '棒棒糖加速', trap: '🍯', trapName: '黏黏蜂蜜', stuck: '🍫', stuckName: '巧克力酱', wind: '🌪️', windName: '棉花糖旋风', jump: '🌈', jumpName: '彩虹糖桥', deco: ['🍬', '🍩', '🧁', '🍫'] },
+  dino: { name: '恐龙山谷', icon: '🦕', page: '#3b2f1e', bg: 'linear-gradient(160deg,#ffe8a3 0%,#c9e7a7 55%,#8fcf8a 100%)', board: '#fff9ec', boardShadow: '#e0cfa0', center: 'linear-gradient(135deg,#b5d99c,#7fb069)', ctext: '#3b2f1e', cells: ['#ff9f68', '#ffd166', '#7bdff2', '#a8e6a1'], trapBg: '#8d6e63', start: '#e85d04', home: '🥚', homeName: '恐龙蛋巢', monster: '🦖', monsterName: '霸王龙', boost: '🦕', boostName: '恐龙驮你跑', trap: '🌋', trapName: '火山坑', stuck: '🌿', stuckName: '藤蔓缠住', wind: '🌪️', windName: '沙尘暴', jump: '🦅', jumpName: '翼龙载你飞', deco: ['🌴', '🌋', '🦴', '🌿'] },
+};
+const theme = () => THEMES[settings.theme] || THEMES.forest;
+
+/* =================== 关卡 / 棋盘 =================== */
+const TRACK = 40;
+const LEVELS = {
+  1: { name: '简单', slack: 1.4, pit: [28], stuck: [11], wind: [35] },
+  2: { name: '普通', slack: 1.25, pit: [14, 28], stuck: [11, 34], wind: [35] },
+  3: { name: '挑战', slack: 1.1, pit: [5, 14, 28], stuck: [11, 34], wind: [19, 35] },
+};
+const BOOSTS = [8, 20, 32];
+const JUMPS = { 16: 22, 25: 31 };
+const EVENT_CELLS = [4, 13, 23, 37];
+function cellType(i) {
+  if (i === 0) return 'start';
+  const L = LEVELS[settings.level];
+  if (L.pit.includes(i)) return 'trap';
+  if (L.stuck.includes(i)) return 'stuck';
+  if (L.wind.includes(i)) return 'wind';
+  if (BOOSTS.includes(i)) return 'boost';
+  if (JUMPS[i]) return 'jump';
+  if (EVENT_CELLS.includes(i)) return 'event';
+  if (i % 3 === 0) return 'task';
+  return 'normal';
+}
+const PATH = [];
+for (let c = 1; c <= 11; c++) PATH.push([1, c]);
+for (let r = 2; r <= 11; r++) PATH.push([r, 11]);
+for (let c = 10; c >= 1; c--) PATH.push([11, c]);
+for (let r = 10; r >= 2; r--) PATH.push([r, 1]);
+
+const COLORS = ['#ff6b6b', '#4dabf7', '#51cf66', '#fcc419'];
+const AVATARS = ['🧒', '👧', '👦', '👩', '👨', '👵', '👴', '🐻', '🐰', '🦊'];
+
+/* =================== 题库：上海一年级常见题型 =================== */
+const NAMES = ['小巧', '小亚', '小胖', '小丁丁'];
+const ITEMS = [
+  { item: '糖果', u: '颗', e: '🍬', gone: '吃掉了' },
+  { item: '气球', u: '个', e: '🎈', gone: '飞走了' },
+  { item: '贴纸', u: '张', e: '⭐', gone: '送给同学' },
+  { item: '苹果', u: '个', e: '🍎', gone: '吃掉了' },
+  { item: '小鱼', u: '条', e: '🐟', gone: '游走了' },
+  { item: '铅笔', u: '支', e: '✏️', gone: '借给同学' },
+];
+const ANIMALS = { '🐱': '小猫', '🐶': '小狗', '🐰': '小兔', '🐼': '熊猫', '🐵': '小猴', '🐸': '青蛙', '🐯': '老虎', '🐷': '小猪' };
+const SHAPES = [['🎲', '正方体'], ['📦', '长方体'], ['🥫', '圆柱'], ['⚽', '球']];
+
+function lineSVG({ min, max, step = 1, labels, marks = [], arcs = [] }) {
+  const X0 = 30, X1 = 520, Y = 84;
+  const x = v => X0 + (v - min) / (max - min) * (X1 - X0);
+  let s = `<svg width="560" height="132" viewBox="0 0 560 132"><defs><marker id="ah" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f76707"/></marker></defs>`;
+  s += `<line x1="${X0 - 12}" y1="${Y}" x2="${X1 + 22}" y2="${Y}" stroke="#3a2e6e" stroke-width="4"/><path d="M${X1 + 20},${Y - 8} L${X1 + 34},${Y} L${X1 + 20},${Y + 8} z" fill="#3a2e6e"/>`;
+  for (let v = min; v <= max; v += step) {
+    const big = labels.includes(v);
+    s += `<line x1="${x(v)}" y1="${Y - (big ? 14 : 9)}" x2="${x(v)}" y2="${Y + (big ? 14 : 9)}" stroke="#3a2e6e" stroke-width="${big ? 3 : 2}"/>`;
+    if (big) s += `<text x="${x(v)}" y="${Y + 40}" text-anchor="middle" font-size="21" font-weight="800" fill="#3a2e6e">${v}</text>`;
+  }
+  arcs.forEach(a => {
+    const x1 = x(a.from), x2 = x(a.to), mx = (x1 + x2) / 2;
+    s += `<path d="M${x1},${Y - 10} Q${mx},${Y - 78} ${x2},${Y - 12}" fill="none" stroke="#f76707" stroke-width="3.5" marker-end="url(#ah)"/>`;
+    s += `<text x="${mx}" y="${Y - 50}" text-anchor="middle" font-size="20" font-weight="900" fill="#f76707">${a.label}</text>`;
+  });
+  marks.forEach(m => {
+    s += `<circle cx="${x(m.v)}" cy="${Y}" r="8" fill="${m.q ? '#e03131' : '#1971c2'}"/>`;
+    if (m.text != null) s += `<text x="${x(m.v)}" y="${Y + 40}" text-anchor="middle" font-size="24" font-weight="900" fill="${m.q ? '#e03131' : '#1971c2'}">${m.text}</text>`;
+  });
+  return s + '</svg>';
+}
+function clockSVG(h, m) {
+  let s = `<svg width="210" height="210" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="#fff" stroke="#3a2e6e" stroke-width="6"/>`;
+  for (let i = 0; i < 60; i++) {
+    const a = i * 6 * Math.PI / 180, r1 = i % 5 ? 85 : 80;
+    s += `<line x1="${100 + r1 * Math.sin(a)}" y1="${100 - r1 * Math.cos(a)}" x2="${100 + 89 * Math.sin(a)}" y2="${100 - 89 * Math.cos(a)}" stroke="#3a2e6e" stroke-width="${i % 5 ? 1 : 3}"/>`;
+  }
+  for (let i = 1; i <= 12; i++) {
+    const a = i * 30 * Math.PI / 180;
+    s += `<text x="${100 + 66 * Math.sin(a)}" y="${100 - 66 * Math.cos(a) + 7}" text-anchor="middle" font-size="20" font-weight="800" fill="#3a2e6e">${i}</text>`;
+  }
+  const ha = ((h % 12) + m / 60) * 30 * Math.PI / 180, ma = m * 6 * Math.PI / 180;
+  s += `<line x1="100" y1="100" x2="${100 + 42 * Math.sin(ha)}" y2="${100 - 42 * Math.cos(ha)}" stroke="#e03131" stroke-width="9" stroke-linecap="round"/>`;
+  s += `<line x1="100" y1="100" x2="${100 + 70 * Math.sin(ma)}" y2="${100 - 70 * Math.cos(ma)}" stroke="#1971c2" stroke-width="5" stroke-linecap="round"/>`;
+  return s + `<circle cx="100" cy="100" r="7" fill="#3a2e6e"/></svg>`;
+}
+function splitSVG(top, l, r) {
+  const circ = (x, y, t) => `<circle cx="${x}" cy="${y}" r="30" fill="${t === '?' ? '#fff5f5' : '#fff'}" stroke="${t === '?' ? '#e03131' : '#3a2e6e'}" stroke-width="4"/><text x="${x}" y="${y + 10}" text-anchor="middle" font-size="28" font-weight="900" fill="${t === '?' ? '#e03131' : '#3a2e6e'}">${t}</text>`;
+  return `<svg width="230" height="160" viewBox="0 0 230 160"><line x1="115" y1="40" x2="50" y2="118" stroke="#3a2e6e" stroke-width="4"/><line x1="115" y1="40" x2="180" y2="118" stroke="#3a2e6e" stroke-width="4"/>${circ(115, 36, top)}${circ(50, 122, l)}${circ(180, 122, r)}</svg>`;
+}
+const seqHTML = (arr, k) => `<div class="seq">${arr.map((v, i) => `<span class="sq ${i === k ? 'q' : ''}">${i === k ? '?' : v}</span>`).join('')}</div>`;
+
+function wordQ(big) {
+  const it = pick(ITEMS), [n1, n2] = shuffle(NAMES), u = it.u;
+  const f = pick(big ? ['left', 'total', 'more', 'bigger', 'smaller', 'left'] : ['left', 'total', 'more', 'bigger', 'smaller', 'queue', 'rank']);
+  let a, b, ans, q, tip, vis = `<div class="qemoji">${it.e}</div>`;
+  switch (f) {
+    case 'left':
+      if (big) { a = R(30, 95); b = R(8, Math.min(45, a - 5)); } else { a = R(11, 18); b = R(a - 9, 9); }
+      ans = a - b; q = `${n1}有 ${a} ${u}${it.item}，${it.gone} ${b} ${u}，还剩几${u}？`; tip = `求「还剩」用减法：${a} − ${b} = ${ans}`; break;
+    case 'total':
+      if (big) { a = R(15, 60); b = R(8, Math.min(39, 100 - a)); } else { a = R(3, 9); b = R(Math.max(2, 11 - a), 9); }
+      ans = a + b; q = `${n1}有 ${a} ${u}${it.item}，${n2}有 ${b} ${u}，两人一共有几${u}？`; tip = `求「一共」用加法：${a} + ${b} = ${ans}`; break;
+    case 'more':
+      if (big) { b = R(15, 60); a = R(b + 5, Math.min(99, b + 40)); } else { b = R(3, 9); a = R(11, 18); }
+      ans = a - b; q = `${n1}有 ${a} ${u}${it.item}，${n2}有 ${b} ${u}，${n1}比${n2}多几${u}？`; tip = `求「多几」用减法，大数减小数：${a} − ${b} = ${ans}`; break;
+    case 'bigger':
+      if (big) { a = R(15, 70); b = R(5, Math.min(29, 100 - a)); } else { a = R(5, 9); b = R(Math.max(2, 11 - a), 9); }
+      ans = a + b; q = `${n1}有 ${a} ${u}${it.item}，${n2}比${n1}多 ${b} ${u}，${n2}有几${u}？`; tip = `${n2}比${n1}多，就是在${n1}的基础上再加：${a} + ${b} = ${ans}`; break;
+    case 'smaller':
+      if (big) { a = R(30, 95); b = R(6, Math.min(40, a - 5)); } else { a = R(11, 18); b = R(a - 9, 9); }
+      ans = a - b; q = `${n1}有 ${a} ${u}${it.item}，${n2}比${n1}少 ${b} ${u}，${n2}有几${u}？`; tip = `${n2}比${n1}少，用减法：${a} − ${b} = ${ans}`; break;
+    case 'queue':
+      a = R(3, 9); b = R(3, 9); ans = a + b + 1; vis = `<div class="qemoji">🧒👧🧒</div>`;
+      q = `小朋友排成一队，${n1}前面有 ${a} 人，后面有 ${b} 人，这一队一共有几人？`; tip = `别忘了把${n1}自己也算上：${a} + ${b} + 1 = ${ans}`; break;
+    case 'rank':
+      a = R(4, 10); b = R(4, 10); ans = a + b - 1; vis = `<div class="qemoji">👦🧒👧</div>`;
+      q = `${n1}排队，从前往后数是第 ${a} 个，从后往前数是第 ${b} 个，这一队一共有几人？`; tip = `${n1}被数了两次，要减去 1：${a} + ${b} − 1 = ${ans}`; break;
+  }
+  return { q, ans, tip, vis };
+}
+function patternQ(max) {
+  for (;;) {
+    const step = max === 20 ? R(2, 4) : pick([2, 3, 4, 5, 10]), up = Math.random() < 0.6, len = 5;
+    const start = up ? R(0, max - step * (len - 1)) : R(step * (len - 1), max);
+    const arr = [...Array(len)].map((_, i) => up ? start + i * step : start - i * step);
+    if (arr.some(v => v < 0 || v > max)) continue;
+    const k = R(1, len - 1);
+    return { q: '找规律，? 里填几？', vis: seqHTML(arr, k), ans: arr[k], tip: `每次${up ? '多' : '少'} ${step}：${arr.join('、')}`, say: `找规律，${arr.map((v, i) => i === k ? '几' : v).join('，')}，问号里填几？` };
+  }
+}
+function addExpr(big) {
+  if (big) { const a = R(20, 79), b = R(5, 19); return { t: `${a} + ${b}`, s: `${a}加${b}`, v: a + b }; }
+  const a = R(2, 9), b = R(2, 9); return { t: `${a} + ${b}`, s: `${a}加${b}`, v: a + b };
+}
+function subExpr(big) {
+  if (big) { const a = R(35, 99), b = R(5, 29); return { t: `${a} − ${b}`, s: `${a}减${b}`, v: a - b }; }
+  const c = R(11, 18), b = R(2, 9); return { t: `${c} − ${b}`, s: `${c}减${b}`, v: c - b };
+}
+function compareQ(big) {
+  const L = Math.random() < 0.5 ? addExpr(big) : subExpr(big);
+  let Rt;
+  if (Math.random() < 0.6) { const n = Math.max(0, L.v + pick([-2, -1, 0, 0, 1, 2])); Rt = { t: String(n), s: String(n), v: n }; }
+  else Rt = Math.random() < 0.5 ? addExpr(big) : subExpr(big);
+  const ans = L.v > Rt.v ? '>' : L.v < Rt.v ? '<' : '=';
+  const tip = `${L.t} = ${L.v}${Rt.t !== String(Rt.v) ? `，${Rt.t} = ${Rt.v}` : ''}，所以 ${L.v} ${ans} ${Rt.v}`;
+  return { q: `${L.t} ${C} ${Rt.t}`, kind: 'choice', choices: ['>', '<', '='], ans, tip, say: `${L.s} 和 ${Rt.s} 比大小，圆圈里填大于、小于，还是等于？` };
+}
+
+const GEN = {
+  add20() {
+    if (Math.random() < 0.8) {
+      const a = R(2, 9), b = R(Math.max(2, 11 - a), 9), s = a + b, big = Math.max(a, b), small = Math.min(a, b), need = 10 - big, rest = small - need;
+      return { q: `${a} + ${b} = ${B}`, ans: s, tip: `凑十法：${big} 和 ${need} 凑成 10，把 ${small} 分成 ${need} 和 ${rest}，10 + ${rest} = ${s}` };
+    }
+    const a = R(11, 18), u = a - 10, b = R(1, 9 - u);
+    return { q: `${a} + ${b} = ${B}`, ans: a + b, tip: `先算个位 ${u} + ${b} = ${u + b}，再加 10，得 ${a + b}` };
+  },
+  sub20() {
+    if (Math.random() < 0.8) {
+      const c = R(11, 18), u = c - 10, b = R(u + 1, 9), d = c - b;
+      return { q: `${c} − ${b} = ${B}`, ans: d, tip: `破十法：把 ${c} 分成 10 和 ${u}，10 − ${b} = ${10 - b}，${10 - b} + ${u} = ${d}` };
+    }
+    const c = R(12, 19), u = c - 10, b = R(1, u);
+    return { q: `${c} − ${b} = ${B}`, ans: c - b, tip: `个位 ${u} − ${b} = ${u - b}，再加 10，得 ${c - b}` };
+  },
+  blank20() {
+    const f = R(1, 4);
+    if (f === 1) { const a = R(2, 9), x = R(Math.max(2, 11 - a), 9), c = a + x; return { q: `${a} + ${B} = ${c}`, ans: x, tip: `想：${a} 加几等于 ${c}？${c} − ${a} = ${x}` }; }
+    if (f === 2) { const b = R(2, 9), x = R(Math.max(2, 11 - b), 9), c = x + b; return { q: `${B} + ${b} = ${c}`, ans: x, tip: `想：几加 ${b} 等于 ${c}？${c} − ${b} = ${x}` }; }
+    if (f === 3) { const c = R(11, 18), x = R(c - 9, 9), d = c - x; return { q: `${c} − ${B} = ${d}`, ans: x, tip: `想：${c} 减几等于 ${d}？${c} − ${d} = ${x}` }; }
+    const d = R(2, 9), b = R(Math.max(2, 11 - d), 9), x = d + b;
+    return { q: `${B} − ${b} = ${d}`, ans: x, tip: `想：几减 ${b} 等于 ${d}？${d} + ${b} = ${x}` };
+  },
+  compare20() { return compareQ(false); },
+  chain20() {
+    for (;;) {
+      const o1 = pick(['+', '−']), o2 = pick(['+', '−']), a = R(2, 15), b = R(2, 9), c = R(2, 9);
+      const m = o1 === '+' ? a + b : a - b; if (m < 0 || m > 20) continue;
+      const r = o2 === '+' ? m + c : m - c; if (r < 0 || r > 20 || r === m) continue;
+      if (o1 === '+' && o2 === '+' && a + b < 10) continue;
+      return { q: `${a} ${o1} ${b} ${o2} ${c} = ${B}`, ans: r, tip: `从左往右算：${a} ${o1} ${b} = ${m}，${m} ${o2} ${c} = ${r}` };
+    }
+  },
+  split20() {
+    const t = R(11, 18), p = R(t - 9, 9), x = t - p;
+    if (Math.random() < 0.5) return { q: `${t} 可以分成 ${p} 和 ${B}`, vis: splitSVG(t, p, '?'), ans: x, tip: `想：${p} + ? = ${t}，所以是 ${x}`, say: `${t}可以分成${p}和几？` };
+    return { q: `${B} 和 ${p} 合成 ${t}`, vis: splitSVG(t, '?', p), ans: x, tip: `想：? + ${p} = ${t}，所以是 ${x}`, say: `几和${p}合成${t}？` };
+  },
+  word20() { return wordQ(false); },
+  numline20() {
+    const f = R(1, 3);
+    if (f === 1) {
+      let v; do v = R(1, 19); while (v % 5 === 0);
+      const near = Math.round(v / 5) * 5;
+      return { q: '数射线上 ? 表示几？', vis: lineSVG({ min: 0, max: 20, labels: [0, 5, 10, 15, 20], marks: [{ v, text: '?', q: 1 }] }), ans: v, tip: `从 ${near} 开始${v > near ? '往右' : '往左'}数 ${Math.abs(v - near)} 格，就是 ${v}` };
+    }
+    if (f === 2) {
+      let a, b; do { a = R(1, 12); b = R(3, 8); } while ((a + b) % 5 === 0 || a + b > 20);
+      return { q: `从 ${a} 往右跳 ${b} 格，跳到几？`, vis: lineSVG({ min: 0, max: 20, labels: [0, 5, 10, 15, 20], marks: [{ v: a, text: a % 5 ? a : null }, { v: a + b, text: '?', q: 1 }], arcs: [{ from: a, to: a + b, label: `+${b}` }] }), ans: a + b, tip: `往右跳是加：${a} + ${b} = ${a + b}` };
+    }
+    let a, b; do { a = R(10, 20); b = R(3, 8); } while ((a - b) % 5 === 0);
+    return { q: `从 ${a} 往左跳 ${b} 格，跳到几？`, vis: lineSVG({ min: 0, max: 20, labels: [0, 5, 10, 15, 20], marks: [{ v: a, text: a % 5 ? a : null }, { v: a - b, text: '?', q: 1 }], arcs: [{ from: a, to: a - b, label: `−${b}` }] }), ans: a - b, tip: `往左跳是减：${a} − ${b} = ${a - b}` };
+  },
+  pattern20() { return patternQ(20); },
+  position() {
+    const row = shuffle(Object.keys(ANIMALS)).slice(0, 7), f = R(1, 5);
+    const vis = `<div><div class="row-emoji">${row.join('')}</div><div class="lr"><span>⬅ 左</span><span>右 ➡</span></div></div>`;
+    const nm = e => ANIMALS[e];
+    if (f <= 2) {
+      const k = R(2, 6), ans = f === 1 ? row[k - 1] : row[7 - k], dir = f === 1 ? '从左往右' : '从右往左';
+      const choices = shuffle([ans, ...shuffle(row.filter(x => x !== ans)).slice(0, 3)]);
+      return { q: `${dir}数，第 ${k} 个是谁？`, vis, kind: 'choice', choices, ans, tip: `${dir}一个一个数：第 ${k} 个是${nm(ans)} ${ans}`, say: `${dir}数，第${k}个是谁？` };
+    }
+    if (f === 3) { const i = R(1, 5); return { q: `${row[i]} 的右边有几只小动物？`, vis, ans: 6 - i, tip: `${nm(row[i])}右边还有 ${6 - i} 只`, say: `${nm(row[i])}的右边有几只小动物？` }; }
+    if (f === 4) { const i = R(1, 5); return { q: `${row[i]} 的左边有几只小动物？`, vis, ans: i, tip: `${nm(row[i])}左边有 ${i} 只`, say: `${nm(row[i])}的左边有几只小动物？` }; }
+    const i = R(0, 3), j = R(i + 2, 6);
+    return { q: `${row[i]} 和 ${row[j]} 之间有几只小动物？`, vis, ans: j - i - 1, tip: `「之间」不算它们两个自己，有 ${j - i - 1} 只`, say: `${nm(row[i])}和${nm(row[j])}之间有几只小动物？` };
+  },
+  shapes() {
+    const row = [...Array(R(8, 11))].map(() => pick(SHAPES)), t = pick(row), n = row.filter(x => x === t).length;
+    return { q: `下面有几个<b style="color:#e8590c">${t[1]}</b>？`, vis: `<div class="row-emoji">${row.map(x => x[0]).join('')}</div>`, ans: n, tip: `🎲 正方体，📦 长方体，🥫 圆柱，⚽ 球。${t[1]}有 ${n} 个`, say: `下面有几个${t[1]}？` };
+  },
+  // ---------- 一年级下 ----------
+  place100() {
+    const f = R(1, 6), t = R(2, 9), o = R(0, 9), n = R(21, 99);
+    if (f === 1) return { q: `${t} 个十和 ${o} 个一组成的数是 ${B}`, ans: t * 10 + o, tip: `${t} 个十是 ${t * 10}，再加 ${o} 个一，是 ${t * 10 + o}` };
+    if (f === 2) return { q: `${n} 里面有 ${B} 个十`, ans: Math.floor(n / 10), tip: `${n} 的十位上是 ${Math.floor(n / 10)}，表示 ${Math.floor(n / 10)} 个十` };
+    if (f === 3) return { q: `比 ${n} 多 1 的数是 ${B}`, ans: n + 1, tip: `数的时候 ${n} 后面就是 ${n + 1}` };
+    if (f === 4) return { q: `比 ${n} 少 1 的数是 ${B}`, ans: n - 1, tip: `数的时候 ${n} 前面是 ${n - 1}` };
+    if (f === 5) return { q: `一个两位数，十位上是 ${t}，个位上是 ${o}，这个数是 ${B}`, ans: t * 10 + o, tip: `十位写 ${t}，个位写 ${o}，就是 ${t * 10 + o}` };
+    const m = R(2, 9) * 10;
+    return { q: `${m} 再添上 1 个十是 ${B}`, ans: m + 10, tip: `${m / 10} 个十再添 1 个十是 ${m / 10 + 1} 个十，就是 ${m + 10}` };
+  },
+  add100() {
+    const f = R(1, 4); let a, b, tip;
+    if (f === 1) { do { a = R(11, 89); b = R(2, 9); } while (a % 10 + b < 10 || a + b > 100); tip = `个位 ${a % 10} + ${b} = ${a % 10 + b}，满十进一：${a - a % 10} + ${a % 10 + b} = ${a + b}`; }
+    else if (f === 2) { a = R(11, 79); b = R(1, 9 - Math.floor(a / 10)) * 10; tip = `${Math.floor(a / 10)} 个十加 ${b / 10} 个十是 ${Math.floor(a / 10) + b / 10} 个十，再加 ${a % 10}，得 ${a + b}`; }
+    else if (f === 3) { do { a = R(11, 88); b = R(11, 88); } while (a % 10 + b % 10 > 9 || a + b > 99); tip = `个位 ${a % 10} + ${b % 10} = ${a % 10 + b % 10}，十位 ${Math.floor(a / 10)} + ${Math.floor(b / 10)} = ${Math.floor(a / 10) + Math.floor(b / 10)}，得 ${a + b}`; }
+    else { do { a = R(11, 88); b = R(11, 88); } while (a % 10 + b % 10 < 10 || a + b > 100); const ua = a % 10, ub = b % 10, ta = Math.floor(a / 10), tb = Math.floor(b / 10); tip = `个位 ${ua} + ${ub} = ${ua + ub}，写 ${(ua + ub) % 10} 向十位进 1；十位 ${ta} + ${tb} + 1 = ${ta + tb + 1}，得 ${a + b}`; }
+    return { q: `${a} + ${b} = ${B}`, ans: a + b, tip };
+  },
+  sub100() {
+    const f = R(1, 4); let a, b, tip;
+    if (f === 1) { do { a = R(21, 99); b = R(2, 9); } while (a % 10 >= b); const ua = a % 10, ta = Math.floor(a / 10); tip = `个位 ${ua} 不够减 ${b}，从十位退 1：${10 + ua} − ${b} = ${10 + ua - b}，十位还剩 ${ta - 1}，得 ${a - b}`; }
+    else if (f === 2) { a = R(31, 99); b = R(1, Math.floor(a / 10) - 1) * 10; tip = `${Math.floor(a / 10)} 个十减 ${b / 10} 个十是 ${Math.floor(a / 10) - b / 10} 个十，再加 ${a % 10}，得 ${a - b}`; }
+    else if (f === 3) { do { a = R(31, 99); b = R(11, a - 10); } while (b % 10 > a % 10); tip = `个位 ${a % 10} − ${b % 10} = ${a % 10 - b % 10}，十位 ${Math.floor(a / 10)} − ${Math.floor(b / 10)} = ${Math.floor(a / 10) - Math.floor(b / 10)}，得 ${a - b}`; }
+    else { do { a = R(31, 99); b = R(11, a - 5); } while (b % 10 <= a % 10 || Math.floor(b / 10) >= Math.floor(a / 10)); const ua = a % 10, ub = b % 10, ta = Math.floor(a / 10), tb = Math.floor(b / 10); tip = `个位 ${ua} 不够减 ${ub}，退 1 当 10：${10 + ua} − ${ub} = ${10 + ua - ub}；十位 ${ta} − 1 − ${tb} = ${ta - 1 - tb}，得 ${a - b}`; }
+    return { q: `${a} − ${b} = ${B}`, ans: a - b, tip };
+  },
+  blank100() {
+    const f = R(1, 3);
+    if (f === 1) { const a = R(21, 79), x = R(5, Math.min(39, 100 - a)), c = a + x; return { q: `${a} + ${B} = ${c}`, ans: x, tip: `想：${c} − ${a} = ${x}` }; }
+    if (f === 2) { const d = R(15, 70), b = R(5, 29), x = d + b; return { q: `${B} − ${b} = ${d}`, ans: x, tip: `想：${d} + ${b} = ${x}` }; }
+    const c = R(40, 99), x = R(5, Math.min(35, c - 5)), d = c - x;
+    return { q: `${c} − ${B} = ${d}`, ans: x, tip: `想：${c} − ${d} = ${x}` };
+  },
+  compare100() { return compareQ(true); },
+  word100() { return wordQ(true); },
+  clock() {
+    const h = R(1, 12), m = Math.random() < 0.5 ? pick([0, 30]) : R(1, 11) * 5;
+    const fm = (H, M) => M === 0 ? `${H}时` : `${H}时${M}分`;
+    const ans = fm(h, m), set = new Set([ans]);
+    [fm(h % 12 + 1, m), fm(h, (m + 30) % 60), m ? fm(h, m / 5) : fm(h, 30), m ? fm(m / 5, (h * 5) % 60) : fm(h === 12 ? 1 : h + 1, 0)].forEach(c => set.size < 4 && set.add(c));
+    while (set.size < 4) set.add(fm(R(1, 12), pick([0, 30])));
+    const tip = m === 0 ? `分针（长针）指向 12，时针（短针）指向 ${h}，就是 ${h}时` : `时针（短针）刚走过 ${h}，分针（长针）指向 ${m / 5}，表示 ${m} 分，所以是 ${ans}`;
+    return { q: '钟面上是几时几分？', vis: clockSVG(h, m), kind: 'choice', choices: shuffle([...set]), ans, tip };
+  },
+  numline100() {
+    if (Math.random() < 0.5) {
+      let v; do v = R(1, 9) * 10; while (v === 50);
+      const near = v < 50 ? 0 : 50;
+      return { q: '数射线上 ? 表示几？', vis: lineSVG({ min: 0, max: 100, step: 10, labels: [0, 50, 100], marks: [{ v, text: '?', q: 1 }] }), ans: v, tip: `每一大格是 10，从 ${near} 往右数 ${(v - near) / 10} 格，是 ${v}` };
+    }
+    const base = R(1, 8) * 10; let k; do k = R(1, 19); while (k === 10);
+    const v = base + k, near = k < 10 ? base : base + 10;
+    return { q: '数射线上 ? 表示几？', vis: lineSVG({ min: base, max: base + 20, labels: [base, base + 10, base + 20], marks: [{ v, text: '?', q: 1 }] }), ans: v, tip: `从 ${near} 开始往右数 ${v - near} 格，是 ${v}` };
+  },
+  pattern100() { return patternQ(100); },
+  review20() { return GEN[pick(['add20', 'sub20', 'blank20', 'chain20', 'split20'])](); },
+};
+const TOPICS = {
+  g1a: [['add20', '进位加法（凑十法）'], ['sub20', '退位减法（破十法）'], ['blank20', '填方框 □'], ['compare20', '比大小 ＞＜＝'], ['chain20', '连加连减'], ['split20', '数的分与合'], ['word20', '应用题'], ['numline20', '数射线'], ['pattern20', '找规律'], ['position', '位置与顺序'], ['shapes', '立体图形']],
+  g1b: [['place100', '100以内数的组成'], ['add100', '两位数加法'], ['sub100', '两位数减法'], ['blank100', '填方框 □'], ['compare100', '比大小'], ['word100', '应用题'], ['clock', '认识钟面'], ['numline100', '数射线'], ['pattern100', '找规律'], ['review20', '20以内复习']],
+};
+
+function adultMath() {
+  const f = R(1, 4); let q, ans, tip;
+  if (f === 1) { const a = R(36, 89), b = R(36, 89); ans = a + b; q = `${a} + ${b} = ${B}`; tip = `${a} + ${b - b % 10} = ${a + b - b % 10}，再加 ${b % 10}，得 ${ans}`; }
+  else if (f === 2) { const a = R(13, 49), b = R(3, 9); ans = a * b; q = `${a} × ${b} = ${B}`; tip = `${a - a % 10} × ${b} = ${(a - a % 10) * b}，${a % 10} × ${b} = ${a % 10 * b}，合起来 ${ans}`; }
+  else if (f === 3) { const a = R(101, 999); ans = 1000 - a; q = `1000 − ${a} = ${B}`; tip = `凑整：${a} + ${ans} = 1000`; }
+  else { const a = R(52, 99), b = R(15, a - 12); ans = a - b; q = `${a} − ${b} = ${B}`; tip = `${a} − ${b - b % 10} = ${a - b + b % 10}，再减 ${b % 10}，得 ${ans}`; }
+  return { q, ans, tip, say: '大人心算挑战！' };
+}
+function adultTask() {
+  const kid = (S && S.players.find(p => p.role === 'kid')) || { name: '孩子' }, k = kid.name;
+  const a = R(6, 9), b = R(11 - a, 9), c = R(11, 17), d = R(c - 9, 9), n = R(25, 60), m = R(5, 9);
+  const list = [
+    `用「凑十法」给${k}讲清楚：${a} + ${b} 是怎么算的？${k}点头才算成功！`,
+    `用「破十法」给${k}讲清楚：${c} − ${d} 是怎么算的？`,
+    `给${k}出一道 20 以内的退位减法题，${k}答对就算成功！`,
+    `和${k}一起，从 2 开始 2 个 2 个地数到 40，不许数错！`,
+    `和${k}玩「凑十拍手」：你说一个数，${k}说出和它合成 10 的数，连对 5 次！`,
+    `找出身边 3 样「圆柱」形状的东西，指给${k}看！`,
+    `5 秒内说出：比 ${n} 多 ${m} 的数是几？请${k}当裁判（答案 ${n + m}）`,
+    `和${k}一起倒着从 20 数到 1，一个都不能错！`,
+    `和${k}一起 5 个 5 个地数到 100！`,
+    `请${k}出一道题考你，你要在 5 秒内答对！`,
+  ];
+  return { kind: 'task', q: pick(list), ans: '' };
+}
+let recentQ = [];
+function genQuestion(player) {
+  if (player.role === 'adult') return Math.random() < 0.55 ? adultMath() : adultTask();
+  let ids = settings.topics[settings.grade];
+  if (!ids || !ids.length) ids = TOPICS[settings.grade].map(t => t[0]);
+  for (let i = 0; i < 10; i++) {
+    const q = GEN[pick(ids)]();
+    if (!recentQ.includes(q.q) || i === 9) { recentQ.push(q.q); if (recentQ.length > 40) recentQ.shift(); return q; }
+  }
+}
+function numChoices(ans) {
+  ans = Number(ans);
+  const c = new Set([ans]);
+  shuffle([ans + 1, ans - 1, ans + 2, ans - 2, ans + 10, ans - 10, ans + 3]).forEach(v => { if (c.size < 4 && v >= 0) c.add(v); });
+  return shuffle([...c]).map(String);
+}
+function toSay(q) {
+  return q.replace(/<[^>]+>/g, '').replace(/\?/g, '几').replace(/\+/g, '加').replace(/−/g, '减').replace(/×/g, '乘').replace(/=/g, '等于');
+}
+
+/* =================== 声音 / 朗读 =================== */
+let actx;
+function beep(freq = 600, dur = 0.08, type = 'sine', vol = 0.12) {
+  if (!settings.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.value = vol;
+    o.connect(g); g.connect(actx.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur); o.stop(actx.currentTime + dur);
+  } catch (e) { }
+}
+const SND = {
+  step: () => beep(760, .05, 'triangle', .08),
+  dice: () => beep(380 + Math.random() * 400, .03, 'square', .04),
+  good: () => { beep(660, .1); setTimeout(() => beep(880, .12), 110); setTimeout(() => beep(1320, .22), 230); },
+  bad: () => { beep(300, .18, 'sawtooth', .06); setTimeout(() => beep(200, .3, 'sawtooth', .06), 180); },
+  monster: () => beep(150, .14, 'square', .07),
+  boost: () => { [500, 700, 900, 1200].forEach((f, i) => setTimeout(() => beep(f, .08, 'triangle', .08), i * 70)); },
+  home: () => { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .15, 'sine', .12), i * 120)); },
+};
+function speak(t) {
+  if (!('speechSynthesis' in window)) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-CN'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) { }
+}
+
+/* =================== 设置 =================== */
+const DEFAULT_SETTINGS = {
+  theme: 'forest', grade: 'g1a', level: 1, minutes: 20, answerMode: 'keypad', kidEveryTurn: false, autoRead: true, sound: true,
+  players: [{ name: '宝宝', role: 'kid', avatar: '🧒' }, { name: '妈妈', role: 'adult', avatar: '👩' }, { name: '爸爸', role: 'adult', avatar: '👨' }],
+  topics: { g1a: TOPICS.g1a.map(t => t[0]), g1b: TOPICS.g1b.map(t => t[0]) },
+};
+let settings;
+try { settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), JSON.parse(localStorage.getItem('coopLudo') || '{}')); }
+catch (e) { settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS)); }
+const saveSettings = () => { try { localStorage.setItem('coopLudo', JSON.stringify(settings)); } catch (e) { } };
+if (![15, 20, 30].includes(settings.minutes)) settings.minutes = 20;
+const TURNS_PER_PLANE = 9.5;
+function secsPerTurn() { return settings.kidEveryTurn ? 30 : 20; }
+function calcPlanes() {
+  const turns = settings.minutes * 60 / secsPerTurn();
+  return Math.max(1, Math.min(4, Math.round(turns / (settings.players.length * TURNS_PER_PLANE))));
+}
+function estMinutes(planes) { return Math.round(planes * TURNS_PER_PLANE * settings.players.length * secsPerTurn() / 60); }
+
+/* =================== 游戏状态 =================== */
+let S = null;
+function newGame() {
+  const planesPer = calcPlanes(), L = LEVELS[settings.level];
+  const players = settings.players.map((p, i) => ({ ...p, idx: i, color: COLORS[i], asked: 0, right: 0, luck: 0 }));
+  const planes = [];
+  players.forEach(p => { for (let k = 0; k < planesPer; k++) planes.push({ id: p.idx + '-' + k, owner: p.idx, n: k + 1, pos: 0, frozen: 0 }); });
+  const expRounds = planesPer * TURNS_PER_PLANE;
+  S = { players, planes, planesPer, turn: 0, round: 1, monster: 0, monAvg: TRACK / (expRounds * L.slack), phase: 'roll', dice: null, bonus: 0, shield: 0, monSleep: 0, elapsed: 0, running: false, busy: false, over: false, log: [] };
+  log(`${theme().monster} ${theme().monsterName}要去抢${theme().homeName}了！大家一起把飞机开回家！`);
+}
+const cur = () => S.players[S.turn];
+const allHome = () => S.planes.every(p => p.pos >= TRACK);
+function log(t) { S.log.unshift(t); S.log = S.log.slice(0, 3); }
+const fmtTime = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+
+/* =================== 渲染 =================== */
+function applyTheme() {
+  const T = theme(), st = $('#stage').style;
+  document.body.style.setProperty('--page', T.page);
+  st.setProperty('--bg', T.bg); st.setProperty('--board', T.board); st.setProperty('--boardShadow', T.boardShadow);
+  st.setProperty('--center', T.center); st.setProperty('--ctext', T.ctext); st.setProperty('--trapBg', T.trapBg); st.setProperty('--start', T.start);
+}
+function renderBoard() {
+  const T = theme(), board = $('#board');
+  board.innerHTML = '';
+  PATH.forEach(([r, c], i) => {
+    const d = document.createElement('div'), t = cellType(i);
+    d.className = 'cell ' + t; d.id = 'cell' + i;
+    d.style.gridRow = r; d.style.gridColumn = c; d.style.background = T.cells[i % 4];
+    const icon = { start: '起点', task: '⭐', boost: T.boost, trap: T.trap, stuck: T.stuck, wind: T.wind, event: '🎁', jump: `${T.jump}<small>→${JUMPS[i]}</small>` }[t] || '';
+    d.innerHTML = `<span class="ci">${icon}</span><div class="tks"></div>`;
+    board.appendChild(d);
+  });
+  const center = document.createElement('div');
+  center.className = 'center';
+  center.innerHTML = `
+    <span class="deco" style="left:22px;top:16px">${T.deco[0]}</span><span class="deco" style="right:24px;top:18px">${T.deco[1]}</span>
+    <span class="deco" style="left:24px;bottom:16px">${T.deco[2]}</span><span class="deco" style="right:22px;bottom:16px">${T.deco[3]}</span>
+    <div class="home-ico">${T.home}</div><div class="home-name">${T.homeName}</div>
+    <div class="legend"><span>⭐ 答题</span><span>${T.boost} 加速</span><span>${T.jump} 捷径</span><span>🎁 奇遇</span><span>${T.trap} 陷阱</span><span>${T.stuck} 停一轮</span><span>${T.wind} 吹回去</span></div>
+    <div class="bay"><div class="bay-t">🛫 停机坪（待起飞）</div><div class="bay-c" id="hangar"></div></div>
+    <div class="bay"><div class="bay-t">🏠 已经回家</div><div class="bay-c" id="homebay"></div></div>`;
+  board.appendChild(center);
+  renderTokens();
+}
+const canMove = p => p.pos < TRACK && !p.frozen;
+function movableIds() { return S.phase === 'pick' ? new Set(S.planes.filter(canMove).map(p => p.id)) : new Set(); }
+function tokenHTML(pl, can) {
+  const o = S.players[pl.owner];
+  return `<div class="tk ${can ? 'can' : ''} ${pl.frozen ? 'frozen' : ''}" data-act="pick" data-id="${pl.id}" style="background:${o.color}">✈️<b>${pl.n}</b></div>`;
+}
+function renderTokens() {
+  if (!S) return;
+  const T = theme(), can = movableIds(), mine = S.phase === 'pick' ? cur().idx : -1;
+  document.querySelectorAll('.cell .tks').forEach(t => { t.innerHTML = ''; t.classList.remove('many'); });
+  document.querySelectorAll('.cell .mon').forEach(m => m.remove());
+  const byCell = {};
+  S.planes.forEach(pl => { if (pl.pos > 0 && pl.pos < TRACK) (byCell[pl.pos] = byCell[pl.pos] || []).push(pl); });
+  Object.entries(byCell).forEach(([i, arr]) => {
+    const tks = $('#cell' + i + ' .tks');
+    if (arr.length > 2) tks.classList.add('many');
+    tks.innerHTML = arr.map(pl => tokenHTML(pl, can.has(pl.id) && pl.owner === mine)).join('');
+  });
+  const mc = $('#cell' + Math.min(S.monster, TRACK - 1));
+  if (mc) mc.insertAdjacentHTML('beforeend', `<div class="mon">${T.monster}</div>`);
+  const hangar = S.planes.filter(p => p.pos === 0), home = S.planes.filter(p => p.pos >= TRACK);
+  $('#hangar').innerHTML = hangar.length ? hangar.map(pl => tokenHTML(pl, can.has(pl.id) && pl.owner === mine)).join('') : '<span class="bay-empty">全部起飞啦！</span>';
+  $('#homebay').innerHTML = home.length ? home.map(pl => tokenHTML(pl, false)).join('') : '<span class="bay-empty">还没有飞机到家，加油！</span>';
+}
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+function diceHTML(v, cls = '') {
+  if (!PIPS[v]) return `<div class="dice ${cls}"><span class="dq">?</span></div>`;
+  return `<div class="dice ${cls}">${[...Array(9)].map((_, i) => `<i class="${PIPS[v].includes(i) ? 'dot' : ''}"></i>`).join('')}</div>`;
+}
+function renderSide() {
+  if (!S) return;
+  const T = theme(), p = cur();
+  const team = S.planes.reduce((a, pl) => a + Math.min(pl.pos, TRACK), 0) / (S.planes.length * TRACK);
+  const mon = S.monster / TRACK;
+  const tiles = S.players.map(pl => {
+    const mineP = S.planes.filter(x => x.owner === pl.idx), h = mineP.filter(x => x.pos >= TRACK).length;
+    return `<div class="player ${pl.idx === S.turn && !S.over ? 'active' : ''}" style="--pc:${pl.color}">
+      <div class="face">${pl.avatar}</div><div class="name">${esc(pl.name)}</div>
+      <div class="info"><span class="dotc"></span>到家 ${h}/${mineP.length}</div>
+      <div class="info">⭐ ${pl.right}/${pl.asked}</div></div>`;
+  }).join('');
+  let act;
+  if (S.phase === 'roll') {
+    const allMine = S.planes.filter(x => x.owner === p.idx).every(x => x.pos >= TRACK);
+    act = `<div class="turn">轮到 ${p.avatar} ${esc(p.name)} 啦！</div>
+      <div class="dice-area">${diceHTML(S.dice)}<button class="btn btn-roll" data-act="roll">🎲 掷骰子</button></div>
+      <div class="hint">${p.luck ? `🍀 幸运星：这次掷骰子多走 ${p.luck} 格！` : allMine ? '🎁 你的飞机都到家了，掷出的点数可以送给队友！' : (settings.kidEveryTurn && p.role === 'kid' ? '🔥 先答一道热身题，答对多走 1 格' : '掷完骰子，选一架飞机走；也可以把点数送给队友 🎁')}</div>`;
+  } else if (S.phase === 'pick') {
+    const opts = S.planes.filter(x => x.pos < TRACK).sort((a, b) => (b.owner === p.idx) - (a.owner === p.idx) || b.pos - a.pos);
+    act = `<div class="turn">掷出 ${S.dice}${S.bonus ? ' +' + S.bonus : ''}！选一架飞机：</div>
+      <div style="display:flex;gap:12px;min-height:0;flex:1">${diceHTML(S.dice, 'sm')}
+      <div class="pick">${opts.map(x => {
+        const o = S.players[x.owner], gift = x.owner !== p.idx;
+        return `<button class="pk ${gift ? 'gift' : ''}" ${x.frozen ? 'disabled' : `data-act="pick" data-id="${x.id}"`} style="--pc:${o.color}"><span class="dotc"></span>${gift ? '🎁 ' : ''}${esc(o.name)} ${x.n}号<small>${x.frozen ? '⛓️ 被困住' : x.pos === 0 ? '停机坪' : '第 ' + x.pos + ' 格'}</small></button>`;
+      }).join('')}</div></div>`;
+  } else {
+    const txt = S.phase === 'monster' ? `${T.monster} ${T.monsterName}在行动…` : '✈️ 飞行中…';
+    act = `<div class="turn">${txt}</div><div class="dice-area">${diceHTML(S.dice)}</div>`;
+  }
+  $('#side').innerHTML = `
+    <div class="card top">
+      <span class="badge">第 ${settings.level} 关</span>
+      <div class="ttl">${T.name}<small>${LEVELS[settings.level].name} · 第 ${S.round} 轮 · 每人 ${S.planesPer} 架</small></div>
+      <div class="timer" id="timer">⏱ ${fmtTime(S.elapsed)}</div>
+      <div class="tools"><button data-act="theme">🎨 换风格</button><button data-act="sound">${settings.sound ? '🔊 声音' : '🔇 静音'}</button><button data-act="menu">⚙️ 菜单</button></div>
+    </div>
+    <div class="card">
+      <div class="race-row"><span class="rl">✈️ 我们的队伍</span><div class="bar"><div class="fill team" style="width:${team * 100}%"></div></div><span class="rv">${Math.round(team * 100)}%</span></div>
+      <div class="race-row"><span class="rl">${T.monster} ${T.monsterName}</span><div class="bar"><div class="fill monf" style="width:${mon * 100}%"></div></div><span class="rv">差${TRACK - S.monster}步</span></div>
+      <div class="race-tip">${T.monsterName}走到${T.homeName}之前，所有飞机回家就过关！</div>${S.shield || S.monSleep ? `<div>${S.shield ? `<span class="stat" style="background:#e7f5ff;color:#1c7ed6">🛡️ 护盾 ×${S.shield}</span>` : ''}${S.monSleep ? `<span class="stat" style="background:#f3f0ff;color:#7048e8">😴 ${T.monsterName}在睡觉</span>` : ''}</div>` : ''}
+    </div>
+    <div class="card players">${tiles}</div>
+    <div class="card act">${act}</div>
+    <div class="card log">${S.log.map(l => `<div>${l}</div>`).join('')}</div>`;
+}
+function render() { renderTokens(); renderSide(); }
+
+/* =================== 弹窗 =================== */
+const ov = $('#overlay');
+let keyHandler = null;
+function openModal(html) { ov.innerHTML = html; ov.classList.add('on'); }
+function closeModal() { ov.classList.remove('on'); ov.innerHTML = ''; if (keyHandler) { document.removeEventListener('keydown', keyHandler); keyHandler = null; } }
+
+function ask(player, ctx) {
+  let q = genQuestion(player);
+  const kind = q.kind || 'num';
+  let choices = q.choices;
+  if (kind === 'num' && settings.answerMode === 'choice') choices = numChoices(q.ans);
+  const useChoice = kind === 'choice' || (kind === 'num' && settings.answerMode === 'choice');
+  const sayText = q.say ? (player.role === 'adult' ? toSay(q.q) : q.say) : toSay(q.q);
+  const plain = q.q.replace(/<[^>]+>/g, '');
+  return new Promise(resolve => {
+    let ans;
+    if (kind === 'task') ans = `<div class="chs"><button class="ch okb" data-t="1">✅ 完成了</button><button class="ch nob" data-t="0">❌ 没完成</button></div>`;
+    else if (useChoice) ans = `<div class="chs">${choices.map(c => `<button class="ch ${String(c).length > 2 ? 'txt' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
+    else ans = `<div class="kp-disp" id="kpd">&nbsp;</div><div class="kp">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<button data-k="${k}">${k}</button>`).join('')}<button class="del" data-k="del">⌫</button><button data-k="0">0</button><button class="ok" data-k="ok">✓</button></div>`;
+    openModal(`<div class="mcard qcard" style="--pc:${player.color}">
+      <div>
+        <div class="qhead"><span class="tag">${ctx.tag}</span><span style="font-weight:900;color:#555">${player.avatar} ${esc(player.name)} 来答</span>
+          ${kind !== 'task' ? '<button class="mini" data-act="say">🔊 读题</button>' : ''}</div>
+        ${ctx.intro ? `<div class="intro">${ctx.intro}</div>` : ''}
+        <div class="qtext ${plain.length > 22 ? 'long' : ''}">${q.q}</div>
+        ${q.vis ? `<div class="qvis">${q.vis}</div>` : ''}
+        <div class="qfoot">✅ ${ctx.reward}　　❌ ${ctx.penalty}</div>
+      </div>
+      <div class="qside" id="qside">${ans}</div></div>`);
+    if (kind !== 'task' && settings.autoRead && player.role === 'kid') speak(sayText);
+    let input = '';
+    const side = $('#qside');
+    const finish = ok => {
+      player.asked++; if (ok) player.right++;
+      ok ? SND.good() : SND.bad();
+      const showAns = !ok && kind !== 'task';
+      side.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">
+        <div class="fb-big">${ok ? (kind === 'task' ? '🎉 太棒了！' : '🎉 答对啦！') : (kind === 'task' ? '😅 下次加油' : '😅 差一点点')}</div>
+        ${showAns ? `<div class="ansl">正确答案：<b>${esc(q.ans)}</b></div>` : ''}
+        ${q.tip && (!ok || player.role === 'kid') ? `<div class="tip">💡 ${q.tip}</div>` : ''}
+        <div class="eff">${ok ? ctx.reward : ctx.penalty}</div>
+        <button class="btn btn-go" data-act="go">继续 ▶</button></div>`;
+      if (!ok && q.tip && player.role === 'kid' && settings.autoRead) speak(`正确答案是${q.ans}。` + q.tip.replace(/−/g, '减').replace(/\+/g, '加').replace(/=/g, '等于'));
+      side.querySelector('[data-act=go]').onclick = () => { closeModal(); resolve(ok); };
+    };
+    const submit = v => finish(String(v) === String(q.ans));
+    ov.querySelector('[data-act=say]')?.addEventListener('click', () => speak(sayText));
+    side.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || b.dataset.act === 'go') return;
+      if (b.dataset.t != null) return finish(b.dataset.t === '1');
+      if (b.dataset.c != null) return submit(b.dataset.c);
+      const k = b.dataset.k; if (k == null) return;
+      beep(900, .03, 'sine', .05);
+      if (k === 'del') input = input.slice(0, -1);
+      else if (k === 'ok') { if (input) return submit(input); }
+      else if (input.length < 4) input += k;
+      const d = $('#kpd'); if (d) d.innerHTML = input || '&nbsp;';
+    });
+    keyHandler = e => {
+      if (!$('#kpd')) return;
+      if (/^[0-9]$/.test(e.key) && input.length < 4) input += e.key;
+      else if (e.key === 'Backspace') input = input.slice(0, -1);
+      else if (e.key === 'Enter' && input) { submit(input); return; }
+      $('#kpd').innerHTML = input || '&nbsp;';
+    };
+    document.addEventListener('keydown', keyHandler);
+  });
+}
+
+/* =================== 游戏流程 =================== */
+async function onRoll() {
+  if (!S || S.busy || S.phase !== 'roll' || S.over) return;
+  S.busy = true;
+  const p = cur(); S.bonus = 0;
+  if (settings.kidEveryTurn && p.role === 'kid') {
+    const ok = await ask(p, { tag: '🔥 热身题', reward: '这次多走 1 格', penalty: '没关系，照常掷骰子' });
+    if (ok) S.bonus = 1;
+  }
+  S.phase = 'rolling';
+  for (let i = 0; i < 10; i++) { S.dice = R(1, 6); renderSide(); SND.dice(); await sleep(45 + i * 12); }
+  S.dice = R(1, 6);
+  if (p.luck) { S.bonus += p.luck; p.luck = 0; }
+  log(`${p.avatar} ${esc(p.name)} 掷出了 ${S.dice}${S.bonus ? `（+${S.bonus} 奖励）` : ''}`);
+  if (!S.planes.some(canMove)) {
+    log('⛓️ 所有飞机都被困住了，这回合跳过'); render(); await sleep(1200);
+    return nextTurn();
+  }
+  S.phase = 'pick'; S.busy = false; render();
+}
+async function onPick(id) {
+  if (!S || S.busy || S.phase !== 'pick') return;
+  const pl = S.planes.find(x => x.id === id); if (!pl || !canMove(pl)) return;
+  S.busy = true; S.phase = 'moving';
+  const p = cur(), owner = S.players[pl.owner], steps = S.dice + S.bonus;
+  if (pl.owner !== p.idx) log(`🎁 ${esc(p.name)} 把 ${steps} 步送给了 ${esc(owner.name)}`);
+  render();
+  await move(pl, steps);
+  await land(pl, p);
+  if (S.over) return;
+  await nextTurn();
+}
+async function move(pl, n, ms = 170) {
+  const dir = Math.sign(n);
+  for (let i = 0; i < Math.abs(n); i++) {
+    pl.pos = Math.max(0, Math.min(TRACK, pl.pos + dir));
+    renderTokens(); SND.step(); await sleep(ms);
+    if (pl.pos >= TRACK || pl.pos <= 0) break;
+  }
+}
+async function arrived(pl) {
+  const o = S.players[pl.owner], T = theme();
+  pl.pos = TRACK; SND.home();
+  log(`🏠 ${esc(o.name)} 的 ${pl.n} 号飞机回到${T.homeName}啦！`);
+  render(); await sleep(500);
+  if (allHome()) await victory();
+}
+function showCard({ tag, icon, title, text, color = '#ffa94d' }) {
+  return new Promise(res => {
+    openModal(`<div class="mcard evcard" style="--pc:${color}"><span class="evtag">${tag}</span><div class="evico">${icon}</div><h2>${title}</h2><p>${text}</p><button class="btn btn-go" data-act="card">好的 ▶</button></div>`);
+    if (settings.autoRead) speak(`${title}。${text}`.replace(/<[^>]+>/g, ''));
+    ov.querySelector('[data-act=card]').onclick = () => { closeModal(); res(); };
+  });
+}
+async function useShield(what) {
+  if (S.shield <= 0) return false;
+  S.shield--; SND.boost();
+  log(`🛡️ 护盾挡住了${what}！`); render(); await sleep(600);
+  return true;
+}
+async function monsterBack(n) {
+  S.monster = Math.max(0, S.monster - n); SND.boost(); render(); await sleep(400);
+}
+const EVENT_DECK = [
+  { w: 3, icon: '🌬️', title: '顺风啦', text: () => '一阵顺风吹来，这架飞机再前进 3 格！', run: async c => { await move(c.pl, 3); } },
+  { w: 2, icon: '🛡️', title: '捡到护盾', text: () => '全队获得 1 个护盾！<br>下次遇到坏事会自动挡住。', run: async () => { S.shield++; } },
+  { w: 2, icon: '😴', title: T => `${T.monsterName}打瞌睡`, text: T => `${T.monster} ${T.monsterName}困了，下一轮它不会动！`, run: async () => { S.monSleep = 1; } },
+  { w: 2, icon: '🍀', title: '幸运星', text: (T, c) => `${esc(c.p.name)} 下次掷骰子，多走 2 格！`, run: async c => { c.p.luck += 2; } },
+  { w: 2, icon: '🤝', title: '拉队友一把', text: () => '最落后的那架飞机，前进 3 格！', run: async () => {
+      const back = S.planes.filter(canMove).sort((a, b) => a.pos - b.pos)[0];
+      if (back) { log(`🤝 ${esc(S.players[back.owner].name)} 的 ${back.n} 号飞机前进 3 格`); await move(back, 3); if (back.pos >= TRACK) await arrived(back); }
+    } },
+  { w: 2, icon: '🧩', title: '合作大挑战', text: T => `全家一起商量答一道题！<br>答对了，${T.monsterName}后退 3 步。`, run: async (c, T) => {
+      const kid = S.players.find(x => x.role === 'kid') || c.p;
+      const ok = await ask(kid, { tag: '🧩 合作大挑战', intro: '这道题大家可以一起商量，但要让孩子说出答案哦！', reward: `${T.monsterName}后退 3 步`, penalty: '没关系，什么也不会发生' });
+      if (ok) { log(`🧩 合作成功！${T.monsterName}后退 3 步`); await monsterBack(3); }
+    } },
+  { w: 2, icon: '💰', title: '神秘宝箱', text: () => '答对一道题就能打开宝箱：<br>获得 1 个护盾，再前进 2 格！', run: async (c, T) => {
+      const ok = await ask(c.p, { tag: '💰 开宝箱', reward: '获得护盾，再前进 2 格', penalty: '宝箱没打开' });
+      if (ok) { S.shield++; log('💰 宝箱打开了：护盾 +1，前进 2 格'); await move(c.pl, 2); }
+    } },
+  { w: 1, icon: '😡', title: T => `${T.monsterName}发怒了`, text: T => `${T.monster} 它一生气，前进 2 步！`, bad: true, run: async () => { await monsterStep(2); } },
+  { w: 1, icon: '🌫️', title: '起大雾迷路了', text: () => '看不清方向，这架飞机后退 2 格。', bad: true, run: async c => { if (!(await useShield('大雾'))) await move(c.pl, -2); } },
+];
+async function drawEvent(pl, p) {
+  const T = theme(), c = { pl, p };
+  const total = EVENT_DECK.reduce((a, e) => a + e.w, 0);
+  let r = Math.random() * total, ev = EVENT_DECK[0];
+  for (const e of EVENT_DECK) { if ((r -= e.w) < 0) { ev = e; break; } }
+  const f = v => typeof v === 'function' ? v(T, c) : v;
+  ev.bad ? SND.bad() : SND.boost();
+  log(`🎁 奇遇：${f(ev.title)}`);
+  await showCard({ tag: '🎁 奇遇卡', icon: ev.icon, title: f(ev.title), text: f(ev.text), color: ev.bad ? '#845ef7' : '#ffa94d' });
+  render();
+  await ev.run(c, T);
+  if (!S.over && pl.pos >= TRACK) return arrived(pl);
+}
+async function land(pl, p) {
+  const T = theme(), owner = S.players[pl.owner];
+  if (pl.pos >= TRACK) return arrived(pl);
+  const t = cellType(pl.pos);
+  if (t === 'task') {
+    const ok = await ask(p, { tag: p.role === 'kid' ? '⭐ 闯关题' : '⭐ 大人挑战', reward: '飞机再前进 2 格', penalty: `${T.monsterName}前进 1 步` });
+    if (ok) { log(`⭐ ${esc(p.name)} 答对了，飞机前进 2 格`); render(); await move(pl, 2); if (pl.pos >= TRACK) return arrived(pl); }
+    else { log(`😅 ${esc(p.name)} 没答对，${T.monsterName}前进 1 步`); await monsterStep(1); }
+  } else if (t === 'boost') {
+    log(`${T.boost} ${T.boostName}！再前进 3 格`); SND.boost(); render(); await sleep(350);
+    await move(pl, 3); if (pl.pos >= TRACK) return arrived(pl);
+  } else if (t === 'jump') {
+    const to = JUMPS[pl.pos];
+    log(`${T.jump} ${T.jumpName}！直接飞到第 ${to} 格`); SND.boost(); render(); await sleep(350);
+    await move(pl, to - pl.pos, 70);
+  } else if (t === 'event') {
+    return drawEvent(pl, p);
+  } else if (t === 'stuck') {
+    SND.bad();
+    await showCard({ tag: '⚠️ 糟糕', icon: T.stuck, title: `被${T.stuckName}困住了`, text: `${esc(owner.name)} 的 ${pl.n} 号飞机下一轮不能动。<br>可以先走别的飞机，或者请队友把点数送过来！`, color: '#fa5252' });
+    if (!(await useShield(T.stuckName))) { pl.frozen = 2; log(`⛓️ ${esc(owner.name)} 的 ${pl.n} 号飞机被${T.stuckName}困住，停一轮`); }
+  } else if (t === 'wind') {
+    const n = R(2, 4);
+    SND.bad();
+    await showCard({ tag: '⚠️ 糟糕', icon: T.wind, title: `遇到${T.windName}`, text: `${esc(owner.name)} 的 ${pl.n} 号飞机被吹回去 ${n} 格！`, color: '#fa5252' });
+    if (!(await useShield(T.windName))) { log(`${T.wind} ${T.windName}把飞机吹回 ${n} 格`); render(); await move(pl, -n); }
+  } else if (t === 'trap') {
+    const rescuer = S.players.length > 1 ? S.players[(owner.idx + 1) % S.players.length] : owner;
+    SND.bad();
+    const ok = await ask(rescuer, { tag: '🆘 救援任务', intro: `${esc(owner.name)} 的飞机掉进了${T.trapName} ${T.trap}！请 ${rescuer.avatar}${esc(rescuer.name)} 答题来救援！`, reward: '救援成功，飞机安全了', penalty: '飞机后退 3 格' });
+    if (ok) log(`🆘 ${esc(rescuer.name)} 救援成功！`);
+    else if (!(await useShield(T.trapName))) { log(`💦 救援失败，${esc(owner.name)} 的飞机后退 3 格`); render(); await move(pl, -3); }
+  }
+  render();
+}
+async function nextTurn() {
+  if (S.over) return;
+  S.turn = (S.turn + 1) % S.players.length;
+  if (S.turn === 0) { await monsterTurn(); if (S.over) return; S.round++; }
+  S.phase = 'roll'; S.busy = false; render();
+}
+async function monsterTurn() {
+  const T = theme();
+  const steps = Math.floor(S.monAvg) + (Math.random() < S.monAvg % 1 ? 1 : 0);
+  S.phase = 'monster';
+  S.planes.forEach(pl => { if (pl.frozen) pl.frozen--; });
+  if (S.monSleep) { S.monSleep = 0; log(`😴 ${T.monsterName}还在呼呼大睡，这一轮没有动`); render(); await sleep(900); return; }
+  if (steps === 0) { log(`💤 ${T.monsterName}打了个瞌睡，没有动`); render(); await sleep(700); return; }
+  log(`${T.monster} ${T.monsterName}走了 ${steps} 步`);
+  render(); await sleep(300);
+  await monsterStep(steps);
+}
+async function monsterStep(n) {
+  const T = theme();
+  for (let i = 0; i < n; i++) {
+    S.monster++; renderTokens(); renderSide(); SND.monster(); await sleep(280);
+    if (S.monster >= TRACK) break;
+  }
+  if (S.monster >= TRACK) return defeat();
+  const hit = S.planes.filter(pl => pl.pos === S.monster);
+  for (const pl of hit) {
+    if (await useShield(T.monsterName)) continue;
+    log(`${T.monster} 吓到了 ${esc(S.players[pl.owner].name)} 的飞机，后退 3 格！`);
+    render(); await move(pl, -3);
+  }
+  render();
+}
+function stars() {
+  const a = S.players.reduce((s, p) => s + p.asked, 0), r = S.players.reduce((s, p) => s + p.right, 0);
+  const acc = a ? r / a : 1;
+  return { a, r, n: acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : 1 };
+}
+async function victory() {
+  S.over = true; S.running = false; render();
+  const T = theme(), st = stars();
+  [0, 300, 600].forEach(d => setTimeout(SND.home, d));
+  openModal(`<div class="mcard endcard" style="--pc:#51cf66">
+    <div class="big">${T.home}🎉</div><h2>闯关成功！</h2>
+    <div class="stars">${'⭐'.repeat(st.n)}${'☆'.repeat(3 - st.n)}</div>
+    <div class="sum">用时 ${fmtTime(S.elapsed)} · 共答 ${st.a} 题 · 答对 ${st.r} 题</div>
+    <div class="pst">${S.players.map(p => `<div>${p.avatar} ${esc(p.name)}：${p.right}/${p.asked}</div>`).join('')}</div>
+    <div class="endbtns">
+      ${settings.level < 3 ? '<button class="btn b-green" data-act="next">下一关 ▶</button>' : ''}
+      <button class="btn b-blue" data-act="again">🔁 再玩一次</button>
+      <button class="btn b-gray" data-act="setup">⚙️ 设置</button></div></div>`);
+  if (settings.autoRead) speak('闯关成功！大家真棒！');
+}
+async function defeat() {
+  S.over = true; S.running = false; render();
+  const T = theme(), st = stars();
+  SND.bad();
+  openModal(`<div class="mcard endcard" style="--pc:#845ef7">
+    <div class="big">${T.monster}</div><h2>${T.monsterName}先到了${T.homeName}！</h2>
+    <div class="sum">还有 ${S.planes.filter(p => p.pos < TRACK).length} 架飞机没回家 · 答对 ${st.r}/${st.a} 题</div>
+    <div class="sum">别灰心，多答对题目、多把点数送给落后的队友！</div>
+    <div class="endbtns">
+      <button class="btn b-blue" data-act="again">🔁 再试一次</button>
+      ${settings.level > 1 ? '<button class="btn b-green" data-act="easier">⬇ 降低难度</button>' : ''}
+      <button class="btn b-gray" data-act="setup">⚙️ 设置</button></div></div>`);
+}
+function startGame() {
+  closeModal(); newGame(); applyTheme(); renderBoard(); render(); S.started = true; S.running = true;
+}
+
+/* =================== 设置 / 菜单 / 风格 =================== */
+function themeButtons(cls = 'th') {
+  return Object.entries(THEMES).map(([k, t]) => `<button class="${cls} ${settings.theme === k ? 'on' : ''}" data-theme="${k}" style="background:${t.bg}"><span>${t.icon}</span>${t.name}</button>`).join('');
+}
+function openSetup() {
+  if (S) S.running = false;
+  const planes = calcPlanes(), topics = settings.topics[settings.grade];
+  const chip = (key, val, label) => `<button class="chip ${settings[key] === val ? 'on' : ''}" data-set="${key}" data-val="${val}">${label}</button>`;
+  openModal(`<div class="mcard setup" id="setup">
+    <h1>✈️ 合作闯关飞行棋<small>大人和孩子一起答题闯关，在${theme().monsterName}到达之前把所有飞机开回家！</small></h1>
+    <div>
+      <div class="sec"><div class="sec-t">🎨 风格场景</div><div class="themes">${themeButtons()}</div></div>
+      <div class="sec"><div class="sec-t">👨‍👩‍👧 玩家（按顺序轮流，点头像可换）</div>
+        ${settings.players.map((p, i) => `<div class="prow"><button class="av" style="--pc:${COLORS[i]}" data-pact="avatar" data-i="${i}">${p.avatar}</button>
+          <input data-i="${i}" value="${esc(p.name)}" maxlength="6">
+          <button class="role ${p.role}" data-pact="role" data-i="${i}">${p.role === 'kid' ? '孩子' : '大人'}</button>
+          ${settings.players.length > 1 ? `<button class="del" data-pact="del" data-i="${i}">✕</button>` : ''}</div>`).join('')}
+        ${settings.players.length < 4 ? '<button class="addp" data-pact="add">＋ 添加玩家</button>' : ''}
+      </div>
+      <div class="sec"><div class="sec-t">🏁 关卡难度</div><div class="chips">${chip('level', 1, '第1关 简单')}${chip('level', 2, '第2关 普通')}${chip('level', 3, '第3关 挑战')}</div></div>
+    </div>
+    <div>
+      <div class="sec"><div class="sec-t">📚 孩子的题目</div><div class="chips">${chip('grade', 'g1a', '一年级 上学期')}${chip('grade', 'g1b', '一年级 下学期')}</div></div>
+      <div class="sec"><div class="sec-t">题型（可多选）</div><div class="chips">${TOPICS[settings.grade].map(([id, name]) => `<button class="chip sm ${topics.includes(id) ? 'on' : ''}" data-topic="${id}">${name}</button>`).join('')}</div></div>
+      <div class="sec"><div class="sec-t">⏱ 一局时长</div><div class="chips">${chip('minutes', 15, '约 15 分钟')}${chip('minutes', 20, '约 20 分钟')}${chip('minutes', 30, '约 30 分钟')}</div></div>
+      <div class="sec"><div class="sec-t">✍️ 答题方式</div><div class="chips">${chip('answerMode', 'keypad', '数字键盘（更锻炼）')}${chip('answerMode', 'choice', '选择题（更简单）')}</div></div>
+      <div class="sec"><div class="chips">
+        <button class="chip ${settings.kidEveryTurn ? 'on' : ''}" data-toggle="kidEveryTurn">${settings.kidEveryTurn ? '✅' : '⬜'} 孩子每回合先答热身题</button>
+        <button class="chip ${settings.autoRead ? 'on' : ''}" data-toggle="autoRead">${settings.autoRead ? '✅' : '⬜'} 自动读题</button></div></div>
+      <div class="est">每人 ${planes} 架飞机 · ${settings.players.length} 位玩家 · 预计约 ${estMinutes(planes)} 分钟</div>
+      <button class="btn btn-start" data-pact="start">开始游戏 ▶</button>
+    </div></div>`);
+  const root = $('#setup');
+  root.addEventListener('input', e => { const i = e.target.dataset.i; if (i != null) { settings.players[i].name = e.target.value.trim() || `玩家${+i + 1}`; saveSettings(); } });
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const d = b.dataset;
+    if (d.theme) { settings.theme = d.theme; applyTheme(); renderBoard(); renderSide(); }
+    else if (d.set) { const v = d.val; settings[d.set] = isNaN(+v) ? v : +v; if (d.set === 'level' && S) renderBoard(); }
+    else if (d.topic) { const arr = settings.topics[settings.grade], j = arr.indexOf(d.topic); j >= 0 ? (arr.length > 1 && arr.splice(j, 1)) : arr.push(d.topic); }
+    else if (d.toggle) settings[d.toggle] = !settings[d.toggle];
+    else if (d.pact === 'avatar') { const p = settings.players[d.i]; p.avatar = AVATARS[(AVATARS.indexOf(p.avatar) + 1) % AVATARS.length]; }
+    else if (d.pact === 'role') { const p = settings.players[d.i]; p.role = p.role === 'kid' ? 'adult' : 'kid'; }
+    else if (d.pact === 'del') settings.players.splice(+d.i, 1);
+    else if (d.pact === 'add') settings.players.push({ name: `玩家${settings.players.length + 1}`, role: 'adult', avatar: AVATARS[(settings.players.length * 3) % AVATARS.length] });
+    else if (d.pact === 'start') { saveSettings(); startGame(); return; }
+    else return;
+    saveSettings(); openSetup();
+  });
+}
+function openThemePicker() {
+  if (S) S.running = false;
+  openModal(`<div class="mcard menu" style="width:640px"><h2>🎨 换一个风格场景</h2><div class="themes">${themeButtons()}</div><button class="btn btn-go" data-act="resume">好了 ✓</button></div>`);
+  ov.querySelector('.menu').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !b.dataset.theme) return;
+    settings.theme = b.dataset.theme; saveSettings(); applyTheme(); renderBoard(); renderSide(); openThemePicker();
+  });
+}
+function openMenu() {
+  if (S) S.running = false;
+  const T = theme();
+  openModal(`<div class="mcard menu"><h2>⚙️ 菜单</h2>
+    <div class="rules">🎯 <b>目标</b>：${T.monsterName}走到${T.homeName}之前，全部飞机回家。<br>⭐ 踩到才答题：答对前进 2 格，答错${T.monsterName}前进 1 步。<br>${T.boost} ${T.boostName}：再前进 3 格。　${T.jump} ${T.jumpName}：抄近路飞 6 格。<br>🎁 奇遇：抽一张卡，大多是好事，也可能有小意外。<br>${T.trap} ${T.trapName}：队友答题救援，失败后退 3 格。<br>${T.stuck} ${T.stuckName}：停一轮。　${T.wind} ${T.windName}：被吹回 2~4 格。<br>🛡️ 护盾：遇到坏事自动挡一次。<br>🎁 掷出的点数可以送给任何队友。<br>${T.monster} 被${T.monsterName}踩到的飞机后退 3 格。</div>
+    <button class="btn btn-go" data-act="resume">▶ 继续游戏</button>
+    <button class="btn b-blue" data-act="again">🔁 重新开始本关</button>
+    <button class="btn b-gray" data-act="setup">🏠 返回设置</button></div>`);
+}
+ov.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'resume') { closeModal(); if (S && S.started && !S.over) S.running = true; }
+  else if (a === 'again') startGame();
+  else if (a === 'next') { settings.level = Math.min(3, settings.level + 1); saveSettings(); startGame(); }
+  else if (a === 'easier') { settings.level = Math.max(1, settings.level - 1); saveSettings(); startGame(); }
+  else if (a === 'setup') openSetup();
+});
+$('#side').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'roll') onRoll();
+  else if (a === 'pick') onPick(b.dataset.id);
+  else if (a === 'theme') openThemePicker();
+  else if (a === 'sound') { settings.sound = !settings.sound; saveSettings(); renderSide(); }
+  else if (a === 'menu') openMenu();
+});
+$('#board').addEventListener('click', e => {
+  const t = e.target.closest('.tk.can'); if (t) onPick(t.dataset.id);
+});
+setInterval(() => {
+  if (S && S.running && !S.over) { S.elapsed++; const t = $('#timer'); if (t) t.textContent = '⏱ ' + fmtTime(S.elapsed); }
+}, 1000);
+
+function fit() {
+  const s = Math.min(innerWidth / 1180, innerHeight / 820);
+  $('#stage').style.transform = `scale(${s})`;
+}
+addEventListener('resize', fit);
+fit();
+newGame(); applyTheme(); renderBoard(); render();
+openSetup();
+</script>
+</body>
+</html>
