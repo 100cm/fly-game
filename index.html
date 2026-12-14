@@ -49,7 +49,7 @@
   .cell .ci small { position: absolute; left: 0; right: 0; bottom: 1px; font-size: 11px; font-weight: 900; color: #3a2e6e; text-align: center; }
   .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; font-size: 13px; font-weight: 800; background: rgba(255,255,255,.55); color: #333; border-radius: 12px; padding: 4px 10px; width: 82%; }
   .tk.frozen { filter: grayscale(.7) brightness(.85); }
-  .tk.frozen::after { content: '⛓️'; position: absolute; left: -8px; top: -8px; font-size: 14px; }
+  .tk.frozen::after { content: '⛓️'; position: absolute; right: -8px; top: -8px; font-size: 14px; }
   .pk[disabled] { opacity: .45; }
   .evcard { width: 460px; text-align: center; animation: flipin .45s ease-out; }
   @keyframes flipin { from { transform: perspective(800px) rotateY(90deg) scale(.8); opacity: 0; } }
@@ -65,15 +65,26 @@
     gap: 2px; z-index: 2; pointer-events: none;
   }
   .tk {
-    width: 38px; height: 38px; border-radius: 50%; border: 3px solid #fff;
-    display: flex; align-items: center; justify-content: center; font-size: 18px; position: relative;
-    box-shadow: 0 3px 6px rgba(0,0,0,.35); pointer-events: auto;
+    width: 42px; height: 42px; border-radius: 50%; border: 3px solid #fff;
+    background: radial-gradient(circle, #fff 0 54%, var(--pc) 57%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--pc) 22%, #fff) 0 54%, var(--pc) 57%);
+    display: flex; align-items: center; justify-content: center; font-size: 24px; position: relative;
+    box-shadow: 0 0 0 2px rgba(0,0,0,.28), 0 4px 6px rgba(0,0,0,.35); pointer-events: auto;
   }
-  .tks.many .tk { width: 28px; height: 28px; font-size: 13px; border-width: 2px; }
-  .tk b {
-    position: absolute; right: -6px; bottom: -6px; background: #fff; color: #333; font-size: 11px;
-    width: 17px; height: 17px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  .tk .rd { line-height: 1; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+  .tk .fc {
+    position: absolute; left: -9px; top: -9px; width: 22px; height: 22px; border-radius: 50%; background: #fff;
+    border: 2px solid var(--pc); font-size: 13px; font-style: normal; display: flex; align-items: center; justify-content: center;
     box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  }
+  .tks.many { display: grid; grid-template-columns: repeat(2, 29px); grid-auto-rows: 29px; gap: 1px; place-content: center; }
+  .tks.many .tk { width: 29px; height: 29px; font-size: 16px; border-width: 2px; background: radial-gradient(circle, #fff 0 50%, var(--pc) 54%); background: radial-gradient(circle, color-mix(in srgb, var(--pc) 22%, #fff) 0 50%, var(--pc) 54%); }
+  .tks.many .tk .fc { display: none; }
+  .tks.many .tk b { width: 14px; height: 14px; font-size: 9px; right: -3px; bottom: -3px; border-width: 1px; }
+  .tk b {
+    position: absolute; right: -6px; bottom: -6px; background: var(--pc); color: #fff; font-size: 11px; font-weight: 900;
+    width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3);
   }
   .tk.can { animation: pulse 0.9s ease-in-out infinite; z-index: 5; }
   @keyframes pulse { 50% { transform: scale(1.18); box-shadow: 0 0 0 4px #fff, 0 0 18px 6px #ffe066; } }
@@ -97,7 +108,8 @@
   }
   .bay-t { font-size: 15px; font-weight: 800; margin-bottom: 4px; color: #444; }
   .bay-c { display: flex; flex-wrap: wrap; gap: 6px; min-height: 38px; align-items: center; }
-  .bay-c .tk { width: 36px; height: 36px; font-size: 17px; }
+  .bay-c { gap: 12px; padding-left: 6px; }
+  .bay-c .tk { width: 40px; height: 40px; font-size: 22px; }
   .bay-empty { font-size: 14px; color: #888; }
 
   /* ---------- 右侧面板 ---------- */
@@ -127,7 +139,11 @@
     border: 4px solid transparent;
   }
   .player.active { border-color: var(--pc); background: #fff; box-shadow: 0 0 0 3px rgba(0,0,0,.04); }
-  .player .face { font-size: 32px; line-height: 1.1; }
+  .player .face { font-size: 30px; line-height: 1.1; position: relative; display: inline-block; }
+  .player .face .rdb {
+    position: absolute; right: -16px; bottom: -4px; width: 26px; height: 26px; border-radius: 50%; background: var(--pc);
+    border: 2px solid #fff; font-size: 15px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  }
   .player .name { font-weight: 900; color: #333; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .player .info { font-size: 12px; color: #777; white-space: nowrap; }
   .player .dotc { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--pc); margin-right: 3px; }
@@ -158,6 +174,9 @@
   }
   .pk small { color: #888; font-weight: 700; margin-left: auto; }
   .pk .dotc { width: 14px; height: 14px; border-radius: 50%; background: var(--pc); flex: none; }
+  .pk .tk { width: 34px; height: 34px; font-size: 19px; flex: none; pointer-events: none; }
+  .pk .tk .fc { display: none; }
+  .pk .tk b { width: 16px; height: 16px; font-size: 10px; right: -5px; bottom: -5px; }
   .pk.gift { border-style: dashed; background: #fff; }
   .hint { font-size: 14px; color: #888; margin-top: 6px; }
   .log { font-size: 14px; color: #555; line-height: 1.55; min-height: 66px; }
@@ -246,6 +265,7 @@
   .th.on { border-color: #ff9f1c; box-shadow: 0 0 0 3px #fff inset; }
   .prow { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
   .prow .av { font-size: 30px; width: 54px; height: 50px; border-radius: 14px; background: #f1f3f5; border: 4px solid var(--pc); }
+  .prow .ride { font-size: 28px; width: 54px; height: 50px; border-radius: 14px; background: var(--pc); border: 4px solid #fff; box-shadow: 0 0 0 2px var(--pc); }
   .prow input {
     flex: 1; min-width: 0; height: 50px; border-radius: 14px; border: 3px solid #dee2e6; font-size: 20px; padding: 0 12px;
     font-weight: 800; color: #333; -webkit-user-select: text; user-select: text;
@@ -295,8 +315,8 @@ const C = '<span class="qc">?</span>';
 
 /* =================== 主题 =================== */
 const THEMES = {
-  forest: { name: '森林大冒险', icon: '🌳', page: '#2b2350', bg: 'linear-gradient(160deg,#bfe9ff 0%,#d9f7d0 55%,#fff6c9 100%)', board: '#fffdf5', boardShadow: '#e6d9a8', center: 'linear-gradient(135deg,#a5e3a5,#7ccf9c)', ctext: '#2f4a2f', cells: ['#ff8a8a', '#ffd35c', '#7cc4ff', '#8be08b'], trapBg: '#6b5b95', start: '#ff5d8f', home: '🏰', homeName: '彩虹城堡', monster: '👾', monsterName: '乌云怪', boost: '🚀', boostName: '火箭加速', trap: '🕳️', trapName: '陷阱洞', stuck: '🕸️', stuckName: '蜘蛛网', wind: '🌪️', windName: '龙卷风', jump: '🌈', jumpName: '彩虹桥', deco: ['🌳', '☁️', '🍄', '🌈'] },
-  space: { name: '太空探险', icon: '🪐', page: '#070b24', bg: 'linear-gradient(160deg,#141e4f 0%,#3a1c71 60%,#6a2c91 100%)', board: '#232f6e', boardShadow: '#0f1640', center: 'radial-gradient(circle at 50% 40%,#3b4bb0,#151c4e)', ctext: '#e8ecff', cells: ['#ff6b9d', '#ffd43b', '#4dd4ff', '#b197fc'], trapBg: '#0b0f2a', start: '#ff922b', home: '🪐', homeName: '星星基地', monster: '👽', monsterName: '外星大盗', boost: '🌠', boostName: '流星加速', trap: '🌀', trapName: '黑洞', stuck: '🧊', stuckName: '冰冻陨石', wind: '☄️', windName: '流星雨', jump: '🌌', jumpName: '虫洞', deco: ['⭐', '🌙', '🛸', '✨'] },
+  forest: { name: '森林大冒险', icon: '🌳', page: '#2b2350', bg: 'linear-gradient(160deg,#bfe9ff 0%,#d9f7d0 55%,#fff6c9 100%)', board: '#fffdf5', boardShadow: '#e6d9a8', center: 'linear-gradient(135deg,#a5e3a5,#7ccf9c)', ctext: '#2f4a2f', cells: ['#ff8a8a', '#ffd35c', '#7cc4ff', '#8be08b'], trapBg: '#6b5b95', start: '#ff5d8f', home: '🏰', homeName: '彩虹城堡', monster: '👾', monsterName: '乌云怪', boost: '🦄', boostName: '独角兽加速', trap: '🕳️', trapName: '陷阱洞', stuck: '🕸️', stuckName: '蜘蛛网', wind: '🌪️', windName: '龙卷风', jump: '🌈', jumpName: '彩虹桥', deco: ['🌳', '☁️', '🍄', '🌈'] },
+  space: { name: '太空探险', icon: '🪐', page: '#070b24', bg: 'linear-gradient(160deg,#141e4f 0%,#3a1c71 60%,#6a2c91 100%)', board: '#232f6e', boardShadow: '#0f1640', center: 'radial-gradient(circle at 50% 40%,#3b4bb0,#151c4e)', ctext: '#e8ecff', cells: ['#ff6b9d', '#ffd43b', '#4dd4ff', '#b197fc'], trapBg: '#0b0f2a', start: '#ff922b', home: '🪐', homeName: '星星基地', monster: '👽', monsterName: '外星大盗', boost: '🌠', boostName: '流星加速', trap: '🌀', trapName: '黑洞', stuck: '🧊', stuckName: '冰冻陨石', wind: '☄️', windName: '流星雨', jump: '🌌', jumpName: '虫洞', deco: ['⭐', '🌙', '🌍', '✨'] },
   ocean: { name: '海底寻宝', icon: '🐠', page: '#0b3d6e', bg: 'linear-gradient(180deg,#b3ecff 0%,#5cc6f2 55%,#2b7bd6 100%)', board: '#eaf9ff', boardShadow: '#a9dcf0', center: 'linear-gradient(180deg,#4fc3f7,#1976d2)', ctext: '#ffffff', cells: ['#ff8fa3', '#ffe066', '#63e6be', '#91a7ff'], trapBg: '#264653', start: '#f76707', home: '🐚', homeName: '珍珠宫殿', monster: '🦈', monsterName: '大鲨鱼', boost: '🐬', boostName: '海豚助力', trap: '🌀', trapName: '大漩涡', stuck: '🦑', stuckName: '章鱼缠住', wind: '🌊', windName: '大浪', jump: '🐋', jumpName: '鲸鱼快车', deco: ['🐠', '🐙', '🦀', '🌊'] },
   candy: { name: '糖果王国', icon: '🍭', page: '#5a2a4a', bg: 'linear-gradient(160deg,#ffd6e8 0%,#ffeef5 50%,#fff3c4 100%)', board: '#fff8fb', boardShadow: '#f5c2d7', center: 'linear-gradient(135deg,#ffc2dd,#ffa8c5)', ctext: '#7a2850', cells: ['#ff8cc6', '#ffd43b', '#74c0fc', '#b2f2bb'], trapBg: '#a0522d', start: '#e64980', home: '🎂', homeName: '蛋糕城堡', monster: '🐜', monsterName: '贪吃蚂蚁', boost: '🍭', boostName: '棒棒糖加速', trap: '🍯', trapName: '黏黏蜂蜜', stuck: '🍫', stuckName: '巧克力酱', wind: '🌪️', windName: '棉花糖旋风', jump: '🌈', jumpName: '彩虹糖桥', deco: ['🍬', '🍩', '🧁', '🍫'] },
   dino: { name: '恐龙山谷', icon: '🦕', page: '#3b2f1e', bg: 'linear-gradient(160deg,#ffe8a3 0%,#c9e7a7 55%,#8fcf8a 100%)', board: '#fff9ec', boardShadow: '#e0cfa0', center: 'linear-gradient(135deg,#b5d99c,#7fb069)', ctext: '#3b2f1e', cells: ['#ff9f68', '#ffd166', '#7bdff2', '#a8e6a1'], trapBg: '#8d6e63', start: '#e85d04', home: '🥚', homeName: '恐龙蛋巢', monster: '🦖', monsterName: '霸王龙', boost: '🦕', boostName: '恐龙驮你跑', trap: '🌋', trapName: '火山坑', stuck: '🌿', stuckName: '藤蔓缠住', wind: '🌪️', windName: '沙尘暴', jump: '🦅', jumpName: '翼龙载你飞', deco: ['🌴', '🌋', '🦴', '🌿'] },
@@ -333,6 +353,7 @@ for (let r = 10; r >= 2; r--) PATH.push([r, 1]);
 
 const COLORS = ['#ff6b6b', '#4dabf7', '#51cf66', '#fcc419'];
 const AVATARS = ['🧒', '👧', '👦', '👩', '👨', '👵', '👴', '🐻', '🐰', '🦊'];
+const RIDES = ['🚀', '🛩️', '🚁', '🛸', '🎈', '🐉'];
 
 /* =================== 题库：上海一年级常见题型 =================== */
 const NAMES = ['小巧', '小亚', '小胖', '小丁丁'];
@@ -446,6 +467,7 @@ function compareQ(big) {
   return { q: `${L.t} ${C} ${Rt.t}`, kind: 'choice', choices: ['>', '<', '='], ans, tip, say: `${L.s} 和 ${Rt.s} 比大小，圆圈里填大于、小于，还是等于？` };
 }
 
+const REVIEW20 = ['add20', 'sub20', 'blank20', 'chain20', 'split20'];
 const GEN = {
   add20() {
     if (Math.random() < 0.8) {
@@ -576,7 +598,7 @@ const GEN = {
     return { q: '数射线上 ? 表示几？', vis: lineSVG({ min: base, max: base + 20, labels: [base, base + 10, base + 20], marks: [{ v, text: '?', q: 1 }] }), ans: v, tip: `从 ${near} 开始往右数 ${v - near} 格，是 ${v}` };
   },
   pattern100() { return patternQ(100); },
-  review20() { return GEN[pick(['add20', 'sub20', 'blank20', 'chain20', 'split20'])](); },
+  review20() { return GEN[pick(REVIEW20)](); },
 };
 const TOPICS = {
   g1a: [['add20', '进位加法（凑十法）'], ['sub20', '退位减法（破十法）'], ['blank20', '填方框 □'], ['compare20', '比大小 ＞＜＝'], ['chain20', '连加连减'], ['split20', '数的分与合'], ['word20', '应用题'], ['numline20', '数射线'], ['pattern20', '找规律'], ['position', '位置与顺序'], ['shapes', '立体图形']],
@@ -614,7 +636,10 @@ function genQuestion(player) {
   let ids = settings.topics[settings.grade];
   if (!ids || !ids.length) ids = TOPICS[settings.grade].map(t => t[0]);
   for (let i = 0; i < 10; i++) {
-    const q = GEN[pick(ids)]();
+    let id = pick(ids); if (id === 'review20') id = pick(REVIEW20);
+    const bk = VOICE.bank && VOICE.bank[id];
+    const q = bk && bk.length ? JSON.parse(JSON.stringify(pick(bk))) : GEN[id]();
+    if (bk && q.choices) q.choices = shuffle(q.choices);
     if (!recentQ.includes(q.q) || i === 9) { recentQ.push(q.q); if (recentQ.length > 40) recentQ.shift(); return q; }
   }
 }
@@ -649,15 +674,50 @@ const SND = {
   boost: () => { [500, 700, 900, 1200].forEach((f, i) => setTimeout(() => beep(f, .08, 'triangle', .08), i * 70)); },
   home: () => { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .15, 'sine', .12), i * 120)); },
 };
-function speak(t) {
+/* AI 配音：voice/bank.json 里是预先生成好的题库 + 语音清单；没有时退回系统朗读 */
+const VOICE = { clips: null, bank: null, buf: {}, src: null, seq: 0 };
+fetch('voice/bank.json').then(r => r.ok ? r.json() : null).then(j => { if (j && j.clips) { VOICE.clips = j.clips; VOICE.bank = j.bank || null; } }).catch(() => { });
+function audioCtx() {
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+document.addEventListener('pointerdown', () => { try { audioCtx(); } catch (e) { } }, { capture: true });
+function cleanSay(t) {
+  return String(t).replace(/<\/?[a-z][^>]*>/gi, '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F\u200D]/gu, '')
+    .replace(/\?/g, '几').replace(/\+/g, '加').replace(/−/g, '减').replace(/×/g, '乘').replace(/=/g, '等于').replace(/>/g, '大于').replace(/</g, '小于')
+    .replace(/\s+/g, '');
+}
+const tipSay = q => `正确答案是${ANIMALS[q.ans] || q.ans}。${q.tip}`;
+function voiceBuf(id) {
+  if (!VOICE.buf[id]) VOICE.buf[id] = fetch(`voice/${id}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    .then(ab => new Promise((ok, no) => audioCtx().decodeAudioData(ab, ok, no))).catch(e => { delete VOICE.buf[id]; throw e; });
+  return VOICE.buf[id];
+}
+function preVoice(t) { const id = VOICE.clips && VOICE.clips[cleanSay(t)]; if (id) voiceBuf(id).catch(() => { }); }
+function stopSpeak() {
+  VOICE.seq++;
+  try { VOICE.src && VOICE.src.stop(); } catch (e) { }
+  VOICE.src = null;
+  try { 'speechSynthesis' in window && speechSynthesis.cancel(); } catch (e) { }
+}
+async function speak(t) {
+  stopSpeak();
+  const my = VOICE.seq, id = VOICE.clips && VOICE.clips[cleanSay(t)];
+  if (id) {
+    try {
+      const b = await voiceBuf(id); if (my !== VOICE.seq) return;
+      const ctx = audioCtx(), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(); VOICE.src = s; return;
+    } catch (e) { if (my !== VOICE.seq) return; }
+  }
   if (!('speechSynthesis' in window)) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-CN'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) { }
+  try { const u = new SpeechSynthesisUtterance(String(t).replace(/<\/?[a-z][^>]*>/gi, '')); u.lang = 'zh-CN'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) { }
 }
 
 /* =================== 设置 =================== */
 const DEFAULT_SETTINGS = {
   theme: 'forest', grade: 'g1a', level: 1, minutes: 20, answerMode: 'keypad', kidEveryTurn: false, autoRead: true, sound: true,
-  players: [{ name: '宝宝', role: 'kid', avatar: '🧒' }, { name: '妈妈', role: 'adult', avatar: '👩' }, { name: '爸爸', role: 'adult', avatar: '👨' }],
+  players: [{ name: '宝宝', role: 'kid', avatar: '🧒', ride: '🚀' }, { name: '妈妈', role: 'adult', avatar: '👩', ride: '🛩️' }, { name: '爸爸', role: 'adult', avatar: '👨', ride: '🚁' }],
   topics: { g1a: TOPICS.g1a.map(t => t[0]), g1b: TOPICS.g1b.map(t => t[0]) },
 };
 let settings;
@@ -665,6 +725,8 @@ try { settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), JSO
 catch (e) { settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS)); }
 const saveSettings = () => { try { localStorage.setItem('coopLudo', JSON.stringify(settings)); } catch (e) { } };
 if (![15, 20, 30].includes(settings.minutes)) settings.minutes = 20;
+function freeRide(skip) { const used = settings.players.filter((p, j) => j !== skip).map(p => p.ride); return RIDES.find(r => !used.includes(r)) || RIDES[0]; }
+settings.players.forEach((p, i) => { if (!RIDES.includes(p.ride) || settings.players.some((q, j) => j < i && q.ride === p.ride)) p.ride = freeRide(i); });
 const TURNS_PER_PLANE = 9.5;
 function secsPerTurn() { return settings.kidEveryTurn ? 30 : 20; }
 function calcPlanes() {
@@ -721,10 +783,11 @@ function renderBoard() {
 }
 const canMove = p => p.pos < TRACK && !p.frozen;
 function movableIds() { return S.phase === 'pick' ? new Set(S.planes.filter(canMove).map(p => p.id)) : new Set(); }
-function tokenHTML(pl, can) {
+function tokenHTML(pl, can, inert) {
   const o = S.players[pl.owner];
-  return `<div class="tk ${can ? 'can' : ''} ${pl.frozen ? 'frozen' : ''}" data-act="pick" data-id="${pl.id}" style="background:${o.color}">✈️<b>${pl.n}</b></div>`;
+  return `<div class="tk ${can ? 'can' : ''} ${pl.frozen ? 'frozen' : ''}" ${inert ? '' : `data-act="pick" data-id="${pl.id}"`} style="--pc:${o.color}"><span class="rd">${o.ride}</span><i class="fc">${o.avatar}</i><b>${pl.n}</b></div>`;
 }
+const planeName = pl => { const o = S.players[pl.owner]; return `${esc(o.name)} 的 ${o.ride}${pl.n} 号`; };
 function renderTokens() {
   if (!S) return;
   const T = theme(), can = movableIds(), mine = S.phase === 'pick' ? cur().idx : -1;
@@ -734,7 +797,7 @@ function renderTokens() {
   S.planes.forEach(pl => { if (pl.pos > 0 && pl.pos < TRACK) (byCell[pl.pos] = byCell[pl.pos] || []).push(pl); });
   Object.entries(byCell).forEach(([i, arr]) => {
     const tks = $('#cell' + i + ' .tks');
-    if (arr.length > 2) tks.classList.add('many');
+    if (arr.length > 1) tks.classList.add('many');
     tks.innerHTML = arr.map(pl => tokenHTML(pl, can.has(pl.id) && pl.owner === mine)).join('');
   });
   const mc = $('#cell' + Math.min(S.monster, TRACK - 1));
@@ -756,14 +819,14 @@ function renderSide() {
   const tiles = S.players.map(pl => {
     const mineP = S.planes.filter(x => x.owner === pl.idx), h = mineP.filter(x => x.pos >= TRACK).length;
     return `<div class="player ${pl.idx === S.turn && !S.over ? 'active' : ''}" style="--pc:${pl.color}">
-      <div class="face">${pl.avatar}</div><div class="name">${esc(pl.name)}</div>
+      <div class="face">${pl.avatar}<span class="rdb">${pl.ride}</span></div><div class="name">${esc(pl.name)}</div>
       <div class="info"><span class="dotc"></span>到家 ${h}/${mineP.length}</div>
       <div class="info">⭐ ${pl.right}/${pl.asked}</div></div>`;
   }).join('');
   let act;
   if (S.phase === 'roll') {
     const allMine = S.planes.filter(x => x.owner === p.idx).every(x => x.pos >= TRACK);
-    act = `<div class="turn">轮到 ${p.avatar} ${esc(p.name)} 啦！</div>
+    act = `<div class="turn">轮到 ${p.avatar} ${esc(p.name)} 的 ${p.ride} 啦！</div>
       <div class="dice-area">${diceHTML(S.dice)}<button class="btn btn-roll" data-act="roll">🎲 掷骰子</button></div>
       <div class="hint">${p.luck ? `🍀 幸运星：这次掷骰子多走 ${p.luck} 格！` : allMine ? '🎁 你的飞机都到家了，掷出的点数可以送给队友！' : (settings.kidEveryTurn && p.role === 'kid' ? '🔥 先答一道热身题，答对多走 1 格' : '掷完骰子，选一架飞机走；也可以把点数送给队友 🎁')}</div>`;
   } else if (S.phase === 'pick') {
@@ -772,7 +835,7 @@ function renderSide() {
       <div style="display:flex;gap:12px;min-height:0;flex:1">${diceHTML(S.dice, 'sm')}
       <div class="pick">${opts.map(x => {
         const o = S.players[x.owner], gift = x.owner !== p.idx;
-        return `<button class="pk ${gift ? 'gift' : ''}" ${x.frozen ? 'disabled' : `data-act="pick" data-id="${x.id}"`} style="--pc:${o.color}"><span class="dotc"></span>${gift ? '🎁 ' : ''}${esc(o.name)} ${x.n}号<small>${x.frozen ? '⛓️ 被困住' : x.pos === 0 ? '停机坪' : '第 ' + x.pos + ' 格'}</small></button>`;
+        return `<button class="pk ${gift ? 'gift' : ''}" ${x.frozen ? 'disabled' : `data-act="pick" data-id="${x.id}"`} style="--pc:${o.color}">${tokenHTML(x, false, true)}${gift ? '🎁 ' : ''}${esc(o.name)} ${x.n}号<small>${x.frozen ? '⛓️ 被困住' : x.pos === 0 ? '停机坪' : '第 ' + x.pos + ' 格'}</small></button>`;
       }).join('')}</div></div>`;
   } else {
     const txt = S.phase === 'monster' ? `${T.monster} ${T.monsterName}在行动…` : '✈️ 飞行中…';
@@ -800,7 +863,7 @@ function render() { renderTokens(); renderSide(); }
 const ov = $('#overlay');
 let keyHandler = null;
 function openModal(html) { ov.innerHTML = html; ov.classList.add('on'); }
-function closeModal() { ov.classList.remove('on'); ov.innerHTML = ''; if (keyHandler) { document.removeEventListener('keydown', keyHandler); keyHandler = null; } }
+function closeModal() { stopSpeak(); ov.classList.remove('on'); ov.innerHTML = ''; if (keyHandler) { document.removeEventListener('keydown', keyHandler); keyHandler = null; } }
 
 function ask(player, ctx) {
   let q = genQuestion(player);
@@ -825,7 +888,7 @@ function ask(player, ctx) {
         <div class="qfoot">✅ ${ctx.reward}　　❌ ${ctx.penalty}</div>
       </div>
       <div class="qside" id="qside">${ans}</div></div>`);
-    if (kind !== 'task' && settings.autoRead && player.role === 'kid') speak(sayText);
+    if (kind !== 'task' && settings.autoRead && player.role === 'kid') { speak(sayText); if (q.tip) preVoice(tipSay(q)); }
     let input = '';
     const side = $('#qside');
     const finish = ok => {
@@ -838,7 +901,7 @@ function ask(player, ctx) {
         ${q.tip && (!ok || player.role === 'kid') ? `<div class="tip">💡 ${q.tip}</div>` : ''}
         <div class="eff">${ok ? ctx.reward : ctx.penalty}</div>
         <button class="btn btn-go" data-act="go">继续 ▶</button></div>`;
-      if (!ok && q.tip && player.role === 'kid' && settings.autoRead) speak(`正确答案是${q.ans}。` + q.tip.replace(/−/g, '减').replace(/\+/g, '加').replace(/=/g, '等于'));
+      if (!ok && q.tip && player.role === 'kid' && settings.autoRead) speak(tipSay(q));
       side.querySelector('[data-act=go]').onclick = () => { closeModal(); resolve(ok); };
     };
     const submit = v => finish(String(v) === String(q.ans));
@@ -908,14 +971,14 @@ async function move(pl, n, ms = 170) {
 async function arrived(pl) {
   const o = S.players[pl.owner], T = theme();
   pl.pos = TRACK; SND.home();
-  log(`🏠 ${esc(o.name)} 的 ${pl.n} 号飞机回到${T.homeName}啦！`);
+  log(`🏠 ${planeName(pl)}回到${T.homeName}啦！`);
   render(); await sleep(500);
   if (allHome()) await victory();
 }
-function showCard({ tag, icon, title, text, color = '#ffa94d' }) {
+function showCard({ tag, icon, title, text, color = '#ffa94d', say }) {
   return new Promise(res => {
     openModal(`<div class="mcard evcard" style="--pc:${color}"><span class="evtag">${tag}</span><div class="evico">${icon}</div><h2>${title}</h2><p>${text}</p><button class="btn btn-go" data-act="card">好的 ▶</button></div>`);
-    if (settings.autoRead) speak(`${title}。${text}`.replace(/<[^>]+>/g, ''));
+    if (settings.autoRead) speak(say || `${title}。${text}`);
     ov.querySelector('[data-act=card]').onclick = () => { closeModal(); res(); };
   });
 }
@@ -932,10 +995,10 @@ const EVENT_DECK = [
   { w: 3, icon: '🌬️', title: '顺风啦', text: () => '一阵顺风吹来，这架飞机再前进 3 格！', run: async c => { await move(c.pl, 3); } },
   { w: 2, icon: '🛡️', title: '捡到护盾', text: () => '全队获得 1 个护盾！<br>下次遇到坏事会自动挡住。', run: async () => { S.shield++; } },
   { w: 2, icon: '😴', title: T => `${T.monsterName}打瞌睡`, text: T => `${T.monster} ${T.monsterName}困了，下一轮它不会动！`, run: async () => { S.monSleep = 1; } },
-  { w: 2, icon: '🍀', title: '幸运星', text: (T, c) => `${esc(c.p.name)} 下次掷骰子，多走 2 格！`, run: async c => { c.p.luck += 2; } },
+  { w: 2, icon: '🍀', title: '幸运星', text: (T, c) => `${esc(c.p.name)} 下次掷骰子，多走 2 格！`, say: '幸运星！下次掷骰子，多走 2 格！', run: async c => { c.p.luck += 2; } },
   { w: 2, icon: '🤝', title: '拉队友一把', text: () => '最落后的那架飞机，前进 3 格！', run: async () => {
       const back = S.planes.filter(canMove).sort((a, b) => a.pos - b.pos)[0];
-      if (back) { log(`🤝 ${esc(S.players[back.owner].name)} 的 ${back.n} 号飞机前进 3 格`); await move(back, 3); if (back.pos >= TRACK) await arrived(back); }
+      if (back) { log(`🤝 ${planeName(back)}前进 3 格`); await move(back, 3); if (back.pos >= TRACK) await arrived(back); }
     } },
   { w: 2, icon: '🧩', title: '合作大挑战', text: T => `全家一起商量答一道题！<br>答对了，${T.monsterName}后退 3 步。`, run: async (c, T) => {
       const kid = S.players.find(x => x.role === 'kid') || c.p;
@@ -949,6 +1012,9 @@ const EVENT_DECK = [
   { w: 1, icon: '😡', title: T => `${T.monsterName}发怒了`, text: T => `${T.monster} 它一生气，前进 2 步！`, bad: true, run: async () => { await monsterStep(2); } },
   { w: 1, icon: '🌫️', title: '起大雾迷路了', text: () => '看不清方向，这架飞机后退 2 格。', bad: true, run: async c => { if (!(await useShield('大雾'))) await move(c.pl, -2); } },
 ];
+const stuckSay = T => `被${T.stuckName}困住了！这架飞机下一轮不能动。可以先走别的飞机，或者请队友把点数送过来！`;
+const windSay = (T, n) => `遇到${T.windName}！这架飞机被吹回去 ${n} 格！`;
+const loseSay = T => `${T.monsterName}先到了${T.homeName}！别灰心，再试一次吧！`;
 async function drawEvent(pl, p) {
   const T = theme(), c = { pl, p };
   const total = EVENT_DECK.reduce((a, e) => a + e.w, 0);
@@ -957,7 +1023,7 @@ async function drawEvent(pl, p) {
   const f = v => typeof v === 'function' ? v(T, c) : v;
   ev.bad ? SND.bad() : SND.boost();
   log(`🎁 奇遇：${f(ev.title)}`);
-  await showCard({ tag: '🎁 奇遇卡', icon: ev.icon, title: f(ev.title), text: f(ev.text), color: ev.bad ? '#845ef7' : '#ffa94d' });
+  await showCard({ tag: '🎁 奇遇卡', icon: ev.icon, title: f(ev.title), text: f(ev.text), say: ev.say && f(ev.say), color: ev.bad ? '#845ef7' : '#ffa94d' });
   render();
   await ev.run(c, T);
   if (!S.over && pl.pos >= TRACK) return arrived(pl);
@@ -981,12 +1047,12 @@ async function land(pl, p) {
     return drawEvent(pl, p);
   } else if (t === 'stuck') {
     SND.bad();
-    await showCard({ tag: '⚠️ 糟糕', icon: T.stuck, title: `被${T.stuckName}困住了`, text: `${esc(owner.name)} 的 ${pl.n} 号飞机下一轮不能动。<br>可以先走别的飞机，或者请队友把点数送过来！`, color: '#fa5252' });
-    if (!(await useShield(T.stuckName))) { pl.frozen = 2; log(`⛓️ ${esc(owner.name)} 的 ${pl.n} 号飞机被${T.stuckName}困住，停一轮`); }
+    await showCard({ tag: '⚠️ 糟糕', icon: T.stuck, title: `被${T.stuckName}困住了`, text: `${planeName(pl)}下一轮不能动。<br>可以先走别的飞机，或者请队友把点数送过来！`, color: '#fa5252', say: stuckSay(T) });
+    if (!(await useShield(T.stuckName))) { pl.frozen = 2; log(`⛓️ ${planeName(pl)}被${T.stuckName}困住，停一轮`); }
   } else if (t === 'wind') {
     const n = R(2, 4);
     SND.bad();
-    await showCard({ tag: '⚠️ 糟糕', icon: T.wind, title: `遇到${T.windName}`, text: `${esc(owner.name)} 的 ${pl.n} 号飞机被吹回去 ${n} 格！`, color: '#fa5252' });
+    await showCard({ tag: '⚠️ 糟糕', icon: T.wind, title: `遇到${T.windName}`, text: `${planeName(pl)}被吹回去 ${n} 格！`, color: '#fa5252', say: windSay(T, n) });
     if (!(await useShield(T.windName))) { log(`${T.wind} ${T.windName}把飞机吹回 ${n} 格`); render(); await move(pl, -n); }
   } else if (t === 'trap') {
     const rescuer = S.players.length > 1 ? S.players[(owner.idx + 1) % S.players.length] : owner;
@@ -1061,6 +1127,7 @@ async function defeat() {
       <button class="btn b-blue" data-act="again">🔁 再试一次</button>
       ${settings.level > 1 ? '<button class="btn b-green" data-act="easier">⬇ 降低难度</button>' : ''}
       <button class="btn b-gray" data-act="setup">⚙️ 设置</button></div></div>`);
+  if (settings.autoRead) speak(loseSay(T));
 }
 function startGame() {
   closeModal(); newGame(); applyTheme(); renderBoard(); render(); S.started = true; S.running = true;
@@ -1078,8 +1145,9 @@ function openSetup() {
     <h1>✈️ 合作闯关飞行棋<small>大人和孩子一起答题闯关，在${theme().monsterName}到达之前把所有飞机开回家！</small></h1>
     <div>
       <div class="sec"><div class="sec-t">🎨 风格场景</div><div class="themes">${themeButtons()}</div></div>
-      <div class="sec"><div class="sec-t">👨‍👩‍👧 玩家（按顺序轮流，点头像可换）</div>
+      <div class="sec"><div class="sec-t">👨‍👩‍👧 玩家（按顺序轮流，点头像 / 座驾可换）</div>
         ${settings.players.map((p, i) => `<div class="prow"><button class="av" style="--pc:${COLORS[i]}" data-pact="avatar" data-i="${i}">${p.avatar}</button>
+          <button class="ride" style="--pc:${COLORS[i]}" data-pact="ride" data-i="${i}" title="换座驾">${p.ride}</button>
           <input data-i="${i}" value="${esc(p.name)}" maxlength="6">
           <button class="role ${p.role}" data-pact="role" data-i="${i}">${p.role === 'kid' ? '孩子' : '大人'}</button>
           ${settings.players.length > 1 ? `<button class="del" data-pact="del" data-i="${i}">✕</button>` : ''}</div>`).join('')}
@@ -1108,9 +1176,15 @@ function openSetup() {
     else if (d.topic) { const arr = settings.topics[settings.grade], j = arr.indexOf(d.topic); j >= 0 ? (arr.length > 1 && arr.splice(j, 1)) : arr.push(d.topic); }
     else if (d.toggle) settings[d.toggle] = !settings[d.toggle];
     else if (d.pact === 'avatar') { const p = settings.players[d.i]; p.avatar = AVATARS[(AVATARS.indexOf(p.avatar) + 1) % AVATARS.length]; }
+    else if (d.pact === 'ride') {
+      const p = settings.players[d.i], used = settings.players.filter((q, j) => j !== +d.i).map(q => q.ride);
+      let k = RIDES.indexOf(p.ride);
+      do { k = (k + 1) % RIDES.length; } while (used.includes(RIDES[k]));
+      p.ride = RIDES[k];
+    }
     else if (d.pact === 'role') { const p = settings.players[d.i]; p.role = p.role === 'kid' ? 'adult' : 'kid'; }
     else if (d.pact === 'del') settings.players.splice(+d.i, 1);
-    else if (d.pact === 'add') settings.players.push({ name: `玩家${settings.players.length + 1}`, role: 'adult', avatar: AVATARS[(settings.players.length * 3) % AVATARS.length] });
+    else if (d.pact === 'add') settings.players.push({ name: `玩家${settings.players.length + 1}`, role: 'adult', avatar: AVATARS[(settings.players.length * 3) % AVATARS.length], ride: freeRide(-1) });
     else if (d.pact === 'start') { saveSettings(); startGame(); return; }
     else return;
     saveSettings(); openSetup();
