@@ -181,6 +181,7 @@
   .fill.team { background: linear-gradient(90deg, #51cf66, #94d82d); }
   .fill.monf { background: repeating-linear-gradient(45deg, #845ef7 0 8px, #b197fc 8px 16px); }
   .rv { width: 52px; text-align: right; font-size: 14px; font-weight: 900; color: #3a2e6e; }
+  .lapinfo { font-size: 13px; font-weight: 800; color: #c92a2a; margin: -2px 0 4px 2px; }
   .race-tip { font-size: 12px; color: #888; margin-top: 4px; }
   .players { display: flex; gap: 8px; }
   .player {
@@ -790,6 +791,7 @@ if (![15, 20, 30].includes(settings.minutes)) settings.minutes = 20;
 function freeRide(skip) { const used = settings.players.filter((p, j) => j !== skip).map(p => p.ride); return RIDES.find(r => !used.includes(r)) || RIDES[0]; }
 settings.players.forEach((p, i) => { if (!RIDES.includes(p.ride) || settings.players.some((q, j) => j < i && q.ride === p.ride)) p.ride = freeRide(i); });
 const TURNS_PER_PLANE = 9.5;
+const BOSS_FACES = [0, 3, 4, 5, 6, 6], BOSS_AVG = BOSS_FACES.reduce((a, b) => a + b) / 6;
 function secsPerTurn() { return settings.kidEveryTurn ? 30 : 20; }
 function calcPlanes() {
   const turns = settings.minutes * 60 / secsPerTurn();
@@ -805,11 +807,16 @@ function newGame() {
   const planes = [];
   players.forEach(p => { for (let k = 0; k < planesPer; k++) planes.push({ id: p.idx + '-' + k, owner: p.idx, n: k + 1, pos: 0, frozen: 0 }); });
   const expRounds = planesPer * TURNS_PER_PLANE;
-  S = { players, planes, planesPer, turn: 0, round: 1, monster: 0, monAvg: TRACK / (expRounds * L.slack), phase: 'roll', dice: null, bonus: 0, shield: 0, monSleep: 0, elapsed: 0, running: false, busy: false, over: false, log: [] };
+  const bossLen = Math.round(BOSS_AVG * expRounds * L.slack), laps = Math.ceil(bossLen / TRACK);
+  S = { players, planes, planesPer, turn: 0, round: 1, monster: 0, bossLen, laps, monStart: laps * TRACK - bossLen, phase: 'roll', dice: null, bonus: 0, shield: 0, monSleep: 0, elapsed: 0, running: false, busy: false, over: false, log: [] };
   log(`${theme().monster} ${theme().monsterName}要去抢${theme().homeName}了！大家一起把飞机开回家！`);
 }
 const cur = () => S.players[S.turn];
 const allHome = () => S.planes.every(p => p.pos >= TRACK);
+const monAbs = () => S.monStart + S.monster;
+const monCell = () => S.monster >= S.bossLen ? TRACK - 1 : monAbs() % TRACK;
+const monLap = () => Math.min(S.laps, Math.floor(monAbs() / TRACK) + 1);
+const monLeft = () => Math.max(0, S.bossLen - S.monster);
 function log(t) { S.log.unshift(t); S.log = S.log.slice(0, 3); }
 const fmtTime = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
@@ -855,14 +862,16 @@ function renderTokens() {
   const T = theme(), can = movableIds(), mine = S.phase === 'pick' ? cur().idx : -1;
   document.querySelectorAll('.cell .tks').forEach(t => { t.innerHTML = ''; t.classList.remove('many'); });
   document.querySelectorAll('.cell .mon').forEach(m => m.remove());
-  const mpos = Math.min(S.monster, TRACK - 1), reach = S.monSleep ? 0 : Math.ceil(S.monAvg);
+  const mpos = monCell(), abs = monAbs(), reach = S.monSleep ? 0 : Math.max(...BOSS_FACES), firstLap = abs < TRACK;
+  const danger = new Set();
+  for (let d = 1; d <= reach && S.monster + d < S.bossLen; d++) danger.add((abs + d) % TRACK);
   document.querySelectorAll('.cell').forEach(c => {
     const i = +c.id.slice(4);
-    c.classList.toggle('passed', i > 0 && i < S.monster);
+    c.classList.toggle('passed', i > 0 && i < mpos && (!firstLap || i > S.monStart));
     c.classList.toggle('monc', i === mpos);
-    c.classList.toggle('danger', !S.over && i > S.monster && i <= S.monster + reach && i < TRACK);
+    c.classList.toggle('danger', !S.over && i > 0 && danger.has(i));
   });
-  $('#stage').classList.toggle('peril', !S.over && TRACK - S.monster <= 8);
+  $('#stage').classList.toggle('peril', !S.over && monLeft() <= 10);
   const byCell = {};
   S.planes.forEach(pl => { if (pl.pos > 0 && pl.pos < TRACK) (byCell[pl.pos] = byCell[pl.pos] || []).push(pl); });
   Object.entries(byCell).forEach(([i, arr]) => {
@@ -885,7 +894,7 @@ function renderSide() {
   if (!S) return;
   const T = theme(), p = cur();
   const team = S.planes.reduce((a, pl) => a + Math.min(pl.pos, TRACK), 0) / (S.planes.length * TRACK);
-  const mon = S.monster / TRACK;
+  const mon = S.monster / S.bossLen;
   const tiles = S.players.map(pl => {
     const mineP = S.planes.filter(x => x.owner === pl.idx), h = mineP.filter(x => x.pos >= TRACK).length;
     return `<div class="player ${pl.idx === S.turn && !S.over ? 'active' : ''}" style="--pc:${pl.color}">
@@ -921,7 +930,8 @@ function renderSide() {
     </div>
     <div class="card race">
       <div class="race-row"><span class="rl">✈️ 我们的队伍</span><div class="bar"><div class="fill team" style="width:${team * 100}%"></div></div><span class="rv">${Math.round(team * 100)}%</span></div>
-      <div class="race-row mrow"><span class="rl">${T.monster} ${T.monsterName}</span><div class="bar"><div class="fill monf" style="width:${mon * 100}%"></div></div><span class="rv">差${TRACK - S.monster}步</span></div>
+      <div class="race-row mrow"><span class="rl">${T.monster} ${T.monsterName}</span><div class="bar"><div class="fill monf" style="width:${mon * 100}%"></div></div><span class="rv">差${monLeft()}步</span></div>
+      <div class="lapinfo">${T.monster} 要跑 <b>${S.laps}</b> 圈 · 现在第 <b>${monLap()}</b> 圈</div>
       <div class="race-tip">${T.monsterName}走到${T.homeName}之前，所有飞机回家就过关！<span style="color:#e03131;font-weight:900">⚠️红格 = 它下一轮可能踩到</span></div>${S.shield || S.monSleep ? `<div>${S.shield ? `<span class="stat" style="background:#e7f5ff;color:#1c7ed6">🛡️ 护盾 ×${S.shield}</span>` : ''}${S.monSleep ? `<span class="stat" style="background:#f3f0ff;color:#7048e8">😴 ${T.monsterName}在睡觉</span>` : ''}</div>` : ''}
     </div>
     <div class="card players">${tiles}</div>
@@ -1152,11 +1162,8 @@ async function monsterTurn() {
   log(`${T.monster} ${T.monsterName}掷出 ${steps}，走了 ${steps} 步`);
   await monsterStep(steps);
 }
-/* BOSS 骰子：6 个面由难度决定（平均值 = monAvg），0 = 💤 */
-function monFaces() {
-  const f = Math.floor(S.monAvg), k = Math.round((S.monAvg - f) * 6);
-  return [...Array(6)].map((_, i) => i < k ? f + 1 : f).sort((a, b) => a - b);
-}
+/* BOSS 骰子：大点数（0 = 💤）；它要绕好几圈，难度决定总路程 */
+function monFaces() { return BOSS_FACES; }
 const bossDice = (v, cls = '') => v === 0 ? `<div class="dice boss ${cls}"><span class="dq">💤</span></div>` : diceHTML(v, 'boss ' + cls);
 async function monRoll(T, faces, steps) {
   const st = $('#stage'), d = document.createElement('div');
@@ -1195,11 +1202,12 @@ const sleepSay = T => `${T.monsterName}还在呼呼大睡，这一轮没有动�
 const dozeSay = T => `${T.monsterName}打了个瞌睡，这一轮没有动！`;
 const wrongSay = T => `答错了，${T.monsterName}前进 1 步！`;
 const hitSay = T => `${T.monsterName}抓到飞机啦！这架飞机被吓得后退 3 格！`;
+const lapSay = T => `${T.monsterName}又跑完一圈了！`;
 const perilSay = T => `危险！${T.monsterName}快到${T.homeName}了！大家加油！`;
 function monIntro() {
-  const T = theme(), a = Math.max(1, Math.floor(S.monAvg)), b = Math.ceil(S.monAvg);
+  const T = theme(), f = BOSS_FACES.filter(x => x);
   return showCard({ tag: '👿 BOSS 来袭', icon: T.monster, color: '#e03131', title: `小心大魔王：${T.monsterName}！`,
-    text: `每轮大家都走完，它也要<b style="color:#e03131">掷 BOSS 骰子</b>，往前冲 <b style="color:#e03131">${a === b ? a : a + '～' + b} 步</b>。<br>它先到${T.homeName}，我们就输了！<br>被它踩到的飞机要<b style="color:#e03131">后退 3 格</b>；答错题它也多走 1 步。<br><span style="color:#e03131">⚠️ 红色格子是危险区，快躲开！</span>`, say: monIntroSay(T) });
+    text: `每轮大家都走完，它也要<b style="color:#e03131">掷 BOSS 骰子</b>，往前冲 <b style="color:#e03131">${Math.min(...f)}～${Math.max(...f)} 步</b>（掷到 💤 就睡一轮）。<br>它要绕棋盘跑 <b style="color:#e03131">${S.laps} 圈</b>，先到${T.homeName}，我们就输了！<br>被它踩到的飞机要<b style="color:#e03131">后退 3 格</b>；答错题它也多走 1 步。<br><span style="color:#e03131">⚠️ 红色格子是危险区，快躲开！</span>`, say: monIntroSay(T) });
 }
 async function monBanner(icon, title, sub, say, ms, calm) {
   const st = $('#stage'), d = document.createElement('div');
@@ -1212,16 +1220,19 @@ async function monBanner(icon, title, sub, say, ms, calm) {
 async function monsterStep(n) {
   const T = theme(), st = $('#stage'), back = S.phase;
   st.classList.add('monturn'); S.phase = 'monster';
+  let lapped = 0;
   for (let i = 0; i < n; i++) {
     S.monster++; S.monProg = `第 ${i + 1} / ${n} 步`; renderTokens(); renderSide();
     const m = $('.cell .mon'); if (m) m.classList.add('hop');
     st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
-    SND.stomp(); await sleep(520);
-    if (S.monster >= TRACK) break;
+    SND.stomp(); await sleep(430);
+    if (S.monster >= S.bossLen) break;
+    if (monAbs() % TRACK === 0) lapped = monLap();
   }
   st.classList.remove('monturn', 'shake'); S.monProg = ''; S.phase = back;
-  if (S.monster >= TRACK) return defeat();
-  const hit = S.planes.filter(pl => pl.pos === S.monster);
+  if (S.monster >= S.bossLen) return defeat();
+  if (lapped) { SND.roar(); log(`${T.monster} ${T.monsterName}跑完一圈，还剩 ${S.laps - lapped + 1} 圈`); await monBanner(T.monster, `${T.monsterName}又跑完一圈！`, `还剩 ${S.laps - lapped + 1} 圈，大家加油！`, lapSay(T), 1800); }
+  const cell = monCell(), hit = S.planes.filter(pl => pl.pos > 0 && pl.pos === cell);
   for (const pl of hit) {
     if (await useShield(T.monsterName)) continue;
     SND.roar();
@@ -1230,7 +1241,7 @@ async function monsterStep(n) {
     render(); await move(pl, -3);
   }
   render();
-  if (!S.perilWarned && TRACK - S.monster <= 8) { S.perilWarned = true; SND.roar(); await monBanner('⚠️', `危险！${T.monsterName}只差 ${TRACK - S.monster} 步就到${T.homeName}了`, '大家加油，快把飞机开回家！', perilSay(T), 2200); }
+  if (!S.perilWarned && monLeft() <= 10) { S.perilWarned = true; SND.roar(); await monBanner('⚠️', `危险！${T.monsterName}只差 ${monLeft()} 步就到${T.homeName}了`, '大家加油，快把飞机开回家！', perilSay(T), 2200); }
 }
 function stars() {
   const a = S.players.reduce((s, p) => s + p.asked, 0), r = S.players.reduce((s, p) => s + p.right, 0);
