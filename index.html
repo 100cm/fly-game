@@ -184,6 +184,20 @@
   .cube .f2 { transform: rotateX(90deg) translateZ(75px); } .cube .f5 { transform: rotateX(-90deg) translateZ(75px); }
   .rollgo { display: inline-block; margin-top: 6px; background: linear-gradient(#ff8787, #f03e3e); color: #fff; font-size: 30px; font-weight: 900; padding: 12px 40px; border-radius: 999px; border: 4px solid #fff; box-shadow: 0 0 0 4px #16122e, 0 7px 0 4px #a51111; animation: gopulse 1s ease-in-out infinite; }
   @keyframes gopulse { 50% { transform: scale(1.08); } }
+  #pad.on.lite { background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--pc) 28%, transparent) 0, rgba(10,8,30,.25) 70%); }
+  .padc.pickc { padding: 16px 24px 20px; max-width: 640px; }
+  .pickc .tt { font-size: 32px; }
+  .pickc .tt b { font-size: 46px; vertical-align: -3px; margin: 0 4px; color: #ffe066; -webkit-text-stroke: 2px #16122e; }
+  .pkg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+  .pkg.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pkg .pk { font-size: 20px; padding: 10px 14px; border-width: 4px; border-radius: 18px; background: color-mix(in srgb, var(--pc) 12%, #fff); box-shadow: 0 5px 0 color-mix(in srgb, var(--pc) 70%, #000); transition: transform .08s; white-space: nowrap; }
+  .pkg .pk:active { transform: translateY(4px); box-shadow: 0 1px 0 color-mix(in srgb, var(--pc) 70%, #000); }
+  .pkg .pk .tk { width: 46px; height: 46px; font-size: 26px; }
+  .pkg .pk .tk b { width: 20px; height: 20px; font-size: 12px; }
+  .pkg .pk small { font-size: 15px; }
+  .pkg .pk.gift { background: #fff; }
+  .pkg .pk:not(.gift):not([disabled]) { animation: pkin .4s cubic-bezier(.3,1.6,.5,1) both; }
+  @keyframes pkin { from { transform: scale(.6); opacity: 0; } }
   .pres { position: relative; z-index: 3; font-size: 30px; font-weight: 900; color: #16122e; margin-top: 6px; animation: cardin .4s cubic-bezier(.3,1.6,.5,1); }
   .pres b { display: inline-block; font-size: 64px; color: var(--pc); line-height: 1; vertical-align: middle; margin: 0 6px; -webkit-text-stroke: 2px #16122e; }
   .pres small { display: block; font-size: 20px; color: #555; margin-top: 2px; }
@@ -269,23 +283,24 @@
   .rv { width: 52px; text-align: right; font-size: 14px; font-weight: 900; color: #3a2e6e; }
   .lapinfo { font-size: 13px; font-weight: 800; color: #c92a2a; margin: -2px 0 4px 2px; }
   .race-tip { font-size: 12px; color: #888; margin-top: 4px; }
-  .players { display: flex; gap: 8px; }
+  .players { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; justify-content: center; padding: 18px 16px; }
   .player {
-    flex: 1; min-width: 0; border-radius: 16px; padding: 6px 4px; text-align: center; background: #f5f5f5;
-    border: 4px solid transparent;
+    flex: 1; max-height: 120px; min-height: 0; border-radius: 20px; padding: 8px 16px 8px 18px; background: #f5f5f5; display: flex; align-items: center; gap: 22px;
+    border: 4px solid transparent; box-shadow: inset 8px 0 0 var(--pc);
   }
   .player { position: relative; transition: transform .2s; }
-  .player.active { border-color: #16122e; background: var(--pc); transform: scale(1.07); box-shadow: 0 0 0 3px #fff, 0 0 18px 4px color-mix(in srgb, var(--pc) 80%, transparent); z-index: 1; }
+  .player.active { border-color: #16122e; background: var(--pc); transform: scale(1.04); box-shadow: 0 0 0 3px #fff, 0 0 18px 4px color-mix(in srgb, var(--pc) 80%, transparent); z-index: 1; }
   .player.active .name, .player.active .info { color: #fff; }
-  .player.active::before { content: '▶ 轮到我'; position: absolute; left: 50%; top: -14px; transform: translateX(-50%); background: #ffd43b; color: #16122e; font-size: 12px; font-weight: 900; padding: 2px 9px; border-radius: 999px; border: 2px solid #16122e; white-space: nowrap; animation: gopulse 1s ease-in-out infinite; }
+  .player.active::before { content: '▶ 轮到我'; position: absolute; right: 12px; top: -13px; background: #ffd43b; color: #16122e; font-size: 12px; font-weight: 900; padding: 2px 9px; border-radius: 999px; border: 2px solid #16122e; white-space: nowrap; animation: gopulse 1s ease-in-out infinite; }
   .player.active .face { animation: wave 1s ease-in-out infinite; }
-  .player .face { font-size: 30px; line-height: 1.1; position: relative; display: inline-block; }
+  .player .face { font-size: 46px; flex: none; line-height: 1.1; position: relative; display: inline-block; }
   .player .face .rdb {
-    position: absolute; right: -16px; bottom: -4px; width: 26px; height: 26px; border-radius: 50%; background: var(--pc);
-    border: 2px solid #fff; font-size: 15px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.3);
+    position: absolute; right: -16px; bottom: -4px; width: 32px; height: 32px; border-radius: 50%; background: var(--pc);
+    border: 3px solid #fff; font-size: 18px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.3);
   }
-  .player .name { font-weight: 900; color: #333; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .player .info { font-size: 12px; color: #777; white-space: nowrap; }
+  .player .name { flex: 1; min-width: 0; font-weight: 900; color: #333; font-size: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .player .infos { text-align: right; }
+  .player .info { font-size: 15px; font-weight: 800; color: #666; white-space: nowrap; line-height: 1.5; }
   .player .dotc { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--pc); margin-right: 3px; }
   .act { flex: 1; display: flex; flex-direction: column; min-height: 0; }
   .turn { font-size: 19px; color: #3a2e6e; font-weight: 900; margin-bottom: 10px; }
@@ -1009,28 +1024,8 @@ function renderSide() {
     const mineP = S.planes.filter(x => x.owner === pl.idx), h = mineP.filter(x => x.pos >= TRACK).length;
     return `<div class="player ${pl.idx === S.turn && !S.over ? 'active' : ''}" style="--pc:${pl.color}">
       <div class="face">${pl.avatar}<span class="rdb">${pl.ride}</span></div><div class="name">${esc(pl.name)}</div>
-      <div class="info"><span class="dotc"></span>到家 ${h}/${mineP.length}</div>
-      <div class="info">⭐ ${pl.right}/${pl.asked}</div></div>`;
+      <div class="infos"><div class="info">🏠 到家 ${h}/${mineP.length}</div><div class="info">⭐ 答对 ${pl.right}/${pl.asked}</div></div></div>`;
   }).join('');
-  let act;
-  if (S.phase === 'roll') {
-    const allMine = S.planes.filter(x => x.owner === p.idx).every(x => x.pos >= TRACK);
-    act = `<div class="turn">轮到 ${p.avatar} ${esc(p.name)} 的 ${p.ride} 啦！</div>
-      <div class="dice-area">${diceHTML(S.dice)}<div class="hint" style="font-size:18px;font-weight:900;color:#3a2e6e;margin:0">👈 点棋盘中间的<br>大骰子掷一下！</div></div>
-      <div class="hint">${p.luck ? `🍀 幸运星：这次掷骰子多走 ${p.luck} 格！` : allMine ? '🎁 你的飞机都到家了，掷出的点数可以送给队友！' : (settings.kidEveryTurn && p.role === 'kid' ? '🔥 先答一道热身题，答对多走 1 格' : '掷完骰子，选一架飞机走；也可以把点数送给队友 🎁')}</div>`;
-  } else if (S.phase === 'pick') {
-    const opts = S.planes.filter(x => x.pos < TRACK).sort((a, b) => (b.owner === p.idx) - (a.owner === p.idx) || b.pos - a.pos);
-    act = `<div class="turn">掷出 ${S.dice}${S.bonus ? ' +' + S.bonus : ''}！选一架飞机：</div>
-      <div style="display:flex;gap:12px;min-height:0;flex:1">${diceHTML(S.dice, 'sm')}
-      <div class="pick">${opts.map(x => {
-        const o = S.players[x.owner], gift = x.owner !== p.idx;
-        return `<button class="pk ${gift ? 'gift' : ''}" ${x.frozen ? 'disabled' : `data-act="pick" data-id="${x.id}"`} style="--pc:${o.color}">${tokenHTML(x, false, true)}${gift ? '🎁 ' : ''}${esc(o.name)} ${x.n}号<small>${x.frozen ? '⛓️ 被困住' : x.pos === 0 ? '停机坪' : '第 ' + x.pos + ' 格'}</small></button>`;
-      }).join('')}</div></div>`;
-  } else {
-    act = S.phase === 'monster'
-      ? `<div class="turn" style="color:#e03131">👿 BOSS ${T.monsterName}在行动！</div><div class="bossbig"><span class="bb">${T.monster}</span><div class="bs">${S.monProg || '准备出击…'}<small>小心别被它踩到！</small></div></div>`
-      : `<div class="turn">✈️ 飞行中…</div><div class="dice-area">${diceHTML(S.dice)}</div>`;
-  }
   $('#side').innerHTML = `
     <div class="card top">
       <span class="badge">第 ${settings.level} 关</span>
@@ -1044,9 +1039,7 @@ function renderSide() {
       <div class="lapinfo">${T.monster} 要跑 <b>${S.laps}</b> 圈 · 现在第 <b>${monLap()}</b> 圈</div>
       <div class="race-tip">${T.monsterName}走到${T.homeName}之前，所有飞机回家就过关！<span style="color:#e03131;font-weight:900">⚠️红格 = 它下一轮可能踩到</span></div>${S.shield || S.monSleep ? `<div>${S.shield ? `<span class="stat" style="background:#e7f5ff;color:#1c7ed6">🛡️ 护盾 ×${S.shield}</span>` : ''}${S.monSleep ? `<span class="stat" style="background:#f3f0ff;color:#7048e8">😴 ${T.monsterName}在睡觉</span>` : ''}</div>` : ''}
     </div>
-    <div class="card players">${tiles}</div>
-    <div class="card act ${S.phase === 'monster' ? 'boss' : ''}">${act}</div>
-    <div class="card log">${S.log.map(l => `<div>${l}</div>`).join('')}</div>`;
+    <div class="card players">${tiles}</div>`;
 }
 function render() { renderTokens(); renderSide(); renderPad(); }
 const padHint = p => {
@@ -1054,34 +1047,52 @@ const padHint = p => {
   return p.luck ? `🍀 幸运星：这次多走 ${p.luck} 格！` : allMine ? '🎁 你的飞机都到家了，点数可以送给队友' : (settings.kidEveryTurn && p.role === 'kid' ? '🔥 先答一道热身题，答对多走 1 格' : '掷完骰子，选一架飞机走');
 };
 const cubeHTML = () => [1, 2, 3, 4, 5, 6].map(v => `<div class="f f${v}">${[...Array(9)].map((_, i) => `<i class="${PIPS[v].includes(i) ? 'dot' : ''}"></i>`).join('')}</div>`).join('');
+let padTok = 0;
+function padShow(k, pc, html, cls = '') {
+  const pad = $('#pad'); padTok++;
+  pad.dataset.k = k; pad.className = 'on ' + cls; pad.style.setProperty('--pc', pc); pad.innerHTML = html;
+}
+function padClear() {
+  const pad = $('#pad'); if (!pad.dataset.k) return;
+  pad.dataset.k = ''; const t = ++padTok; pad.classList.add('out');
+  setTimeout(() => { if (t === padTok) { pad.className = ''; pad.innerHTML = ''; } }, 350);
+}
 function renderPad() {
   const pad = $('#pad'), st = $('#stage'); if (!pad || !S) return;
   const p = cur();
   st.style.setProperty('--tc', p.color);
   st.classList.toggle('pturn', !S.over && ['roll', 'rolling', 'pick', 'moving'].includes(S.phase));
-  if (S.over || S.phase !== 'roll' || S.busy) {
-    if (pad.dataset.k && pad.dataset.k.startsWith('call')) { pad.className = ''; pad.innerHTML = ''; pad.dataset.k = ''; }
-    return;
-  }
-  const k = `call${S.turn}_${S.round}`;
+  if (!S.over && S.phase === 'rolling') return;
+  if (S.over || S.busy || !['roll', 'pick'].includes(S.phase)) return padClear();
+  const k = `${S.phase}${S.turn}_${S.round}`;
   if (pad.dataset.k === k) return;
-  pad.dataset.k = k; pad.className = 'on'; pad.style.setProperty('--pc', p.color);
-  pad.innerHTML = `<div class="padc" data-act="roll">
+  if (S.phase === 'roll') {
+    padShow(k, p.color, `<div class="padc" data-act="roll">
     <div class="who"><div class="av">${p.avatar}<em>${p.ride}</em></div></div>
     <div class="tt">轮到 ${esc(p.name)} 啦！</div>
     <div class="d3 idle"><div class="rays"></div><div class="toss"><div class="cube">${cubeHTML()}</div></div></div>
     <div class="rollgo">👆 点我掷骰子</div>
-    <div class="sub">${padHint(p)}</div></div>`;
-  SND.boost();
+    <div class="sub">${padHint(p)}</div></div>`);
+    SND.boost();
+    return;
+  }
+  const opts = S.planes.filter(x => x.pos < TRACK).sort((a, b) => (b.owner === p.idx) - (a.owner === p.idx) || b.pos - a.pos);
+  const steps = S.dice + S.bonus;
+  padShow(k, p.color, `<div class="padc pickc">
+    <div class="tt">${p.avatar} 掷出<b>${S.dice}</b>${S.bonus ? `+${S.bonus}` : ''} · 走 ${steps} 步</div>
+    <div class="sub">选一架飞机 👇 也可以直接点棋盘上亮起来的飞机${opts.some(x => x.owner !== p.idx) ? '；🎁 = 把步数送给队友' : ''}</div>
+    <div class="pkg ${opts.length > 6 ? 'c3' : ''}">${opts.map((x, n) => {
+      const o = S.players[x.owner], gift = x.owner !== p.idx;
+      return `<button class="pk ${gift ? 'gift' : ''}" ${x.frozen ? 'disabled' : `data-act="pick" data-id="${x.id}"`} style="--pc:${o.color};animation-delay:${n * 60}ms">${tokenHTML(x, false, true)}${gift ? '🎁 ' : ''}${esc(o.name)} ${x.n}号<small>${x.frozen ? '⛓️ 困住' : x.pos === 0 ? '停机坪' : '第 ' + x.pos + ' 格'}</small></button>`;
+    }).join('')}</div></div>`, 'lite');
 }
 const FACE_ROT = { 1: [0, 0], 2: [-90, 0], 3: [0, -90], 4: [0, 90], 5: [90, 0], 6: [0, 180] };
 async function padRoll(p, v) {
   const pad = $('#pad');
-  pad.dataset.k = 'roll'; pad.className = 'on'; pad.style.setProperty('--pc', p.color);
-  pad.innerHTML = `<div class="padc">
+  padShow('rolling', p.color, `<div class="padc">
     <div class="tt">${p.avatar} ${esc(p.name)} 掷骰子…</div>
     <div class="d3"><div class="rays"></div><div class="toss"><div class="cube">${cubeHTML()}</div></div></div>
-    <div class="pres" style="visibility:hidden"><b>?</b></div></div>`;
+    <div class="pres" style="visibility:hidden"><b>?</b></div></div>`);
   const d3 = pad.querySelector('.d3'), cube = pad.querySelector('.cube'), [fx, fy] = FACE_ROT[v];
   void cube.offsetWidth;
   d3.classList.add('rolling');
@@ -1094,9 +1105,7 @@ async function padRoll(p, v) {
   const res = pad.querySelector('.pres');
   res.style.visibility = '';
   res.innerHTML = `掷出<b>${v}</b>${S.bonus ? `<span style="color:#2f9e44">+${S.bonus}</span>` : ''}！<small>${S.planes.some(canMove) ? `走 ${v + S.bonus} 步：点一架亮起来的飞机 ✨` : '⛓️ 飞机都被困住了，这回合跳过'}</small>`;
-  await sleep(1500);
-  pad.classList.add('out'); await sleep(350);
-  pad.className = ''; pad.innerHTML = ''; pad.dataset.k = '';
+  await sleep(1300);
   st.classList.remove('shake');
 }
 
@@ -1539,7 +1548,10 @@ ov.addEventListener('click', e => {
   else if (a === 'easier') { settings.level = Math.max(1, settings.level - 1); saveSettings(); startGame(); }
   else if (a === 'setup') openSetup();
 });
-$('#pad').addEventListener('click', e => { if (e.target.closest('[data-act=roll]')) onRoll(); });
+$('#pad').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'roll') onRoll(); else if (b.dataset.act === 'pick') onPick(b.dataset.id);
+});
 $('#side').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act;
