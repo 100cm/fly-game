@@ -145,6 +145,48 @@
   @keyframes aura { 50% { transform: scale(1.3); opacity: .6; } }
   .cell.danger { background-image: repeating-linear-gradient(45deg, rgba(224,49,49,.38) 0 7px, rgba(224,49,49,0) 7px 14px) !important; outline: 3px dashed #e03131; outline-offset: -3px; }
   .cell.danger::before { content: '⚠️'; position: absolute; right: 2px; top: 0; font-size: 12px; }
+  #stage.pturn .board-wrap { box-shadow: 0 8px 0 var(--boardShadow), 0 0 0 7px var(--tc), 0 0 36px 12px color-mix(in srgb, var(--tc) 75%, transparent); transition: box-shadow .4s; }
+  /* 棋盘中间：轮到谁 + 3D 骰子 */
+  #pad { position: absolute; z-index: 35; left: 24px; top: 24px; width: 760px; height: 772px; display: none; align-items: center; justify-content: center; pointer-events: none; border-radius: 28px; }
+  #pad.on { display: flex; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--pc) 35%, transparent) 0, rgba(10,8,30,.5) 62%); animation: padin .3s ease-out; }
+  #pad.out { animation: padout .35s ease-in forwards; }
+  @keyframes padin { from { opacity: 0; } }
+  @keyframes padout { to { opacity: 0; } }
+  .padc { pointer-events: auto; position: relative; text-align: center; background: #fff; border: 7px solid var(--pc); border-radius: 36px; padding: 18px 40px 22px; min-width: 430px;
+    box-shadow: 0 0 0 6px #fff, 0 0 60px 18px color-mix(in srgb, var(--pc) 80%, transparent), 0 22px 40px rgba(0,0,0,.5); animation: cardin .45s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes cardin { from { transform: scale(.4) rotate(-6deg); opacity: 0; } }
+  .padc .who { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .padc .av { font-size: 76px; line-height: 1; position: relative; animation: wave 1s ease-in-out infinite; }
+  .padc .av em { position: absolute; right: -22px; bottom: -6px; font-style: normal; font-size: 40px; width: 56px; height: 56px; border-radius: 50%; background: var(--pc); border: 4px solid #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px #16122e; }
+  @keyframes wave { 50% { transform: translateY(-8px) rotate(-6deg); } }
+  .padc .tt { margin-top: 10px; display: inline-block; background: var(--pc); color: #fff; font-size: 40px; font-weight: 900; padding: 6px 28px; border-radius: 999px; text-shadow: 0 2px 0 rgba(0,0,0,.25); box-shadow: 0 0 0 4px #16122e; position: relative; z-index: 3; }
+  .padc .sub { margin-top: 8px; font-size: 17px; font-weight: 800; color: #555; }
+  .d3 { perspective: 800px; width: 150px; height: 150px; margin: 40px auto 30px; position: relative; }
+  .d3 .rays { position: absolute; inset: -70px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--pc) 55%, transparent) 0 10deg, transparent 10deg 20deg);
+    -webkit-mask: radial-gradient(circle, transparent 28%, #000 32%, transparent 70%); mask: radial-gradient(circle, transparent 28%, #000 32%, transparent 70%); opacity: 0; transition: opacity .3s; animation: spin 6s linear infinite; }
+  .d3.idle .rays, .d3.landed .rays { opacity: 1; }
+  .toss { width: 150px; height: 150px; transform-style: preserve-3d; position: relative; z-index: 1; }
+  .d3.idle .toss { animation: idlebob 1.2s ease-in-out infinite; }
+  @keyframes idlebob { 50% { transform: translateY(-14px); } }
+  .d3.rolling .toss { animation: toss 2s cubic-bezier(.25,.6,.35,1); }
+  @keyframes toss { 0% { transform: translateY(0) scale(1); } 25% { transform: translateY(-60px) scale(1.3); } 70% { transform: translateY(-14px) scale(1.12); } 85% { transform: translateY(6px) scale(.94, 1.06); } 100% { transform: translateY(0) scale(1); } }
+  .d3.landed .toss { animation: slam .35s ease-out; }
+  @keyframes slam { 0% { transform: scale(1.25); } 50% { transform: scale(.9); } }
+  .cube { width: 150px; height: 150px; position: relative; transform-style: preserve-3d; transform: rotateX(-22deg) rotateY(28deg) rotateX(0deg) rotateY(0deg); }
+  .d3.idle .cube { animation: idlespin 3.2s ease-in-out infinite; }
+  @keyframes idlespin { 50% { transform: rotateX(-22deg) rotateY(-28deg) rotateX(0deg) rotateY(0deg); } }
+  .cube .f { position: absolute; inset: 0; border-radius: 26px; background: #fff; display: grid; grid-template: repeat(3,1fr) / repeat(3,1fr); padding: 20px;
+    box-shadow: inset 0 0 0 6px var(--pc), inset 0 -12px 22px rgba(0,0,0,.14); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .cube .f i { display: block; }
+  .cube .f i.dot { width: 26px; height: 26px; border-radius: 50%; place-self: center; background: radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--pc) 60%, #fff), var(--pc) 60%, color-mix(in srgb, var(--pc) 60%, #000)); }
+  .cube .f1 { transform: translateZ(75px); } .cube .f6 { transform: rotateY(180deg) translateZ(75px); }
+  .cube .f3 { transform: rotateY(90deg) translateZ(75px); } .cube .f4 { transform: rotateY(-90deg) translateZ(75px); }
+  .cube .f2 { transform: rotateX(90deg) translateZ(75px); } .cube .f5 { transform: rotateX(-90deg) translateZ(75px); }
+  .rollgo { display: inline-block; margin-top: 6px; background: linear-gradient(#ff8787, #f03e3e); color: #fff; font-size: 30px; font-weight: 900; padding: 12px 40px; border-radius: 999px; border: 4px solid #fff; box-shadow: 0 0 0 4px #16122e, 0 7px 0 4px #a51111; animation: gopulse 1s ease-in-out infinite; }
+  @keyframes gopulse { 50% { transform: scale(1.08); } }
+  .pres { position: relative; z-index: 3; font-size: 30px; font-weight: 900; color: #16122e; margin-top: 6px; animation: cardin .4s cubic-bezier(.3,1.6,.5,1); }
+  .pres b { display: inline-block; font-size: 64px; color: var(--pc); line-height: 1; vertical-align: middle; margin: 0 6px; -webkit-text-stroke: 2px #16122e; }
+  .pres small { display: block; font-size: 20px; color: #555; margin-top: 2px; }
   #stage.monturn .cell:not(.monc) { box-shadow: inset 0 0 0 100px rgba(10,5,25,.5) !important; }
   #stage.monturn .board-wrap { box-shadow: 0 8px 0 var(--boardShadow), 0 0 0 6px #e03131, 0 0 40px 12px rgba(224,49,49,.7); }
   #stage.shake .board-wrap { animation: shake .3s; }
@@ -232,7 +274,11 @@
     flex: 1; min-width: 0; border-radius: 16px; padding: 6px 4px; text-align: center; background: #f5f5f5;
     border: 4px solid transparent;
   }
-  .player.active { border-color: var(--pc); background: #fff; box-shadow: 0 0 0 3px rgba(0,0,0,.04); }
+  .player { position: relative; transition: transform .2s; }
+  .player.active { border-color: #16122e; background: var(--pc); transform: scale(1.07); box-shadow: 0 0 0 3px #fff, 0 0 18px 4px color-mix(in srgb, var(--pc) 80%, transparent); z-index: 1; }
+  .player.active .name, .player.active .info { color: #fff; }
+  .player.active::before { content: '▶ 轮到我'; position: absolute; left: 50%; top: -14px; transform: translateX(-50%); background: #ffd43b; color: #16122e; font-size: 12px; font-weight: 900; padding: 2px 9px; border-radius: 999px; border: 2px solid #16122e; white-space: nowrap; animation: gopulse 1s ease-in-out infinite; }
+  .player.active .face { animation: wave 1s ease-in-out infinite; }
   .player .face { font-size: 30px; line-height: 1.1; position: relative; display: inline-block; }
   .player .face .rdb {
     position: absolute; right: -16px; bottom: -4px; width: 26px; height: 26px; border-radius: 50%; background: var(--pc);
@@ -393,6 +439,7 @@
 <body>
 <div id="stage">
   <div class="board-wrap"><div class="board" id="board"></div></div>
+  <div id="pad"></div>
   <div class="side" id="side"></div>
   <div id="overlay"></div>
 </div>
@@ -969,7 +1016,7 @@ function renderSide() {
   if (S.phase === 'roll') {
     const allMine = S.planes.filter(x => x.owner === p.idx).every(x => x.pos >= TRACK);
     act = `<div class="turn">轮到 ${p.avatar} ${esc(p.name)} 的 ${p.ride} 啦！</div>
-      <div class="dice-area">${diceHTML(S.dice)}<button class="btn btn-roll" data-act="roll">🎲 掷骰子</button></div>
+      <div class="dice-area">${diceHTML(S.dice)}<div class="hint" style="font-size:18px;font-weight:900;color:#3a2e6e;margin:0">👈 点棋盘中间的<br>大骰子掷一下！</div></div>
       <div class="hint">${p.luck ? `🍀 幸运星：这次掷骰子多走 ${p.luck} 格！` : allMine ? '🎁 你的飞机都到家了，掷出的点数可以送给队友！' : (settings.kidEveryTurn && p.role === 'kid' ? '🔥 先答一道热身题，答对多走 1 格' : '掷完骰子，选一架飞机走；也可以把点数送给队友 🎁')}</div>`;
   } else if (S.phase === 'pick') {
     const opts = S.planes.filter(x => x.pos < TRACK).sort((a, b) => (b.owner === p.idx) - (a.owner === p.idx) || b.pos - a.pos);
@@ -1001,7 +1048,57 @@ function renderSide() {
     <div class="card act ${S.phase === 'monster' ? 'boss' : ''}">${act}</div>
     <div class="card log">${S.log.map(l => `<div>${l}</div>`).join('')}</div>`;
 }
-function render() { renderTokens(); renderSide(); }
+function render() { renderTokens(); renderSide(); renderPad(); }
+const padHint = p => {
+  const allMine = S.planes.filter(x => x.owner === p.idx).every(x => x.pos >= TRACK);
+  return p.luck ? `🍀 幸运星：这次多走 ${p.luck} 格！` : allMine ? '🎁 你的飞机都到家了，点数可以送给队友' : (settings.kidEveryTurn && p.role === 'kid' ? '🔥 先答一道热身题，答对多走 1 格' : '掷完骰子，选一架飞机走');
+};
+const cubeHTML = () => [1, 2, 3, 4, 5, 6].map(v => `<div class="f f${v}">${[...Array(9)].map((_, i) => `<i class="${PIPS[v].includes(i) ? 'dot' : ''}"></i>`).join('')}</div>`).join('');
+function renderPad() {
+  const pad = $('#pad'), st = $('#stage'); if (!pad || !S) return;
+  const p = cur();
+  st.style.setProperty('--tc', p.color);
+  st.classList.toggle('pturn', !S.over && ['roll', 'rolling', 'pick', 'moving'].includes(S.phase));
+  if (S.over || S.phase !== 'roll' || S.busy) {
+    if (pad.dataset.k && pad.dataset.k.startsWith('call')) { pad.className = ''; pad.innerHTML = ''; pad.dataset.k = ''; }
+    return;
+  }
+  const k = `call${S.turn}_${S.round}`;
+  if (pad.dataset.k === k) return;
+  pad.dataset.k = k; pad.className = 'on'; pad.style.setProperty('--pc', p.color);
+  pad.innerHTML = `<div class="padc" data-act="roll">
+    <div class="who"><div class="av">${p.avatar}<em>${p.ride}</em></div></div>
+    <div class="tt">轮到 ${esc(p.name)} 啦！</div>
+    <div class="d3 idle"><div class="rays"></div><div class="toss"><div class="cube">${cubeHTML()}</div></div></div>
+    <div class="rollgo">👆 点我掷骰子</div>
+    <div class="sub">${padHint(p)}</div></div>`;
+  SND.boost();
+}
+const FACE_ROT = { 1: [0, 0], 2: [-90, 0], 3: [0, -90], 4: [0, 90], 5: [90, 0], 6: [0, 180] };
+async function padRoll(p, v) {
+  const pad = $('#pad');
+  pad.dataset.k = 'roll'; pad.className = 'on'; pad.style.setProperty('--pc', p.color);
+  pad.innerHTML = `<div class="padc">
+    <div class="tt">${p.avatar} ${esc(p.name)} 掷骰子…</div>
+    <div class="d3"><div class="rays"></div><div class="toss"><div class="cube">${cubeHTML()}</div></div></div>
+    <div class="pres" style="visibility:hidden"><b>?</b></div></div>`;
+  const d3 = pad.querySelector('.d3'), cube = pad.querySelector('.cube'), [fx, fy] = FACE_ROT[v];
+  void cube.offsetWidth;
+  d3.classList.add('rolling');
+  cube.style.transition = 'transform 1.9s cubic-bezier(.2,.65,.25,1)';
+  cube.style.transform = `rotateX(${-22 + 1080}deg) rotateY(${28 + 1440}deg) rotateX(${fx}deg) rotateY(${fy}deg)`;
+  let w = 50; for (let t = 0; t < 1900; t += w, w *= 1.18) { SND.dice(); await sleep(w); }
+  d3.classList.remove('rolling'); d3.classList.add('landed');
+  SND.drum(0); SND.boost();
+  const st = $('#stage'); st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
+  const res = pad.querySelector('.pres');
+  res.style.visibility = '';
+  res.innerHTML = `掷出<b>${v}</b>${S.bonus ? `<span style="color:#2f9e44">+${S.bonus}</span>` : ''}！<small>${S.planes.some(canMove) ? `走 ${v + S.bonus} 步：点一架亮起来的飞机 ✨` : '⛓️ 飞机都被困住了，这回合跳过'}</small>`;
+  await sleep(1500);
+  pad.classList.add('out'); await sleep(350);
+  pad.className = ''; pad.innerHTML = ''; pad.dataset.k = '';
+  st.classList.remove('shake');
+}
 
 /* =================== 弹窗 =================== */
 const ov = $('#overlay');
@@ -1081,14 +1178,15 @@ async function onRoll() {
     const ok = await ask(p, { tag: '🔥 热身题', reward: '这次多走 1 格', penalty: '没关系，照常掷骰子' });
     if (ok) S.bonus = 1;
   }
-  S.phase = 'rolling';
-  for (let i = 0; i < 13; i++) { S.dice = R(1, 6); renderSide(); SND.dice(); await sleep(60 + i * 16); }
-  S.dice = R(1, 6);
+  S.phase = 'rolling'; S.dice = null; renderSide(); renderPad();
+  const v = R(1, 6);
   if (p.luck) { S.bonus += p.luck; p.luck = 0; }
+  await padRoll(p, v);
+  S.dice = v;
   log(`${p.avatar} ${esc(p.name)} 掷出了 ${S.dice}${S.bonus ? `（+${S.bonus} 奖励）` : ''}`);
-  renderSide(); await sleep(700);
+  renderSide();
   if (!S.planes.some(canMove)) {
-    log('⛓️ 所有飞机都被困住了，这回合跳过'); render(); await sleep(1800);
+    log('⛓️ 所有飞机都被困住了，这回合跳过'); render(); await sleep(800);
     return nextTurn();
   }
   S.phase = 'pick'; S.busy = false; render();
@@ -1217,9 +1315,7 @@ async function nextTurn() {
   if (S.over) return;
   S.turn = (S.turn + 1) % S.players.length;
   if (S.turn === 0) { await monsterTurn(); if (S.over) return; S.round++; }
-  S.phase = 'roll'; render();
-  await turnBanner(cur());
-  S.busy = false; render();
+  S.phase = 'roll'; S.busy = false; render();
 }
 async function monsterTurn() {
   const T = theme();
@@ -1443,6 +1539,7 @@ ov.addEventListener('click', e => {
   else if (a === 'easier') { settings.level = Math.max(1, settings.level - 1); saveSettings(); startGame(); }
   else if (a === 'setup') openSetup();
 });
+$('#pad').addEventListener('click', e => { if (e.target.closest('[data-act=roll]')) onRoll(); });
 $('#side').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act;
