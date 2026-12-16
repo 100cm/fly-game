@@ -114,6 +114,23 @@
   .mon i { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); background: #e03131; color: #fff; font-style: normal; font-size: 11px; font-weight: 900; padding: 1px 6px; border-radius: 999px; white-space: nowrap; border: 2px solid #fff; }
   .cell.monc:has(.tk) .mon i { display: none; }
   .mon.hop { animation: hop .42s ease-out; }
+  .mon.charged { filter: drop-shadow(0 0 6px #ffd43b) drop-shadow(0 0 14px #fd7e14); }
+  .mon.charged::after { content: '⚡'; position: absolute; left: -12px; top: -14px; font-size: 24px; animation: bob .5s ease-in-out infinite; }
+  .tk.grabbed { animation: grabbed .18s linear infinite; box-shadow: 0 0 0 4px #be4bdb, 0 0 0 7px #16122e, 0 0 24px 8px rgba(190,75,219,.9) !important; z-index: 9; }
+  @keyframes grabbed { 25% { transform: translate(-3px, 1px) rotate(-6deg); } 75% { transform: translate(3px, -1px) rotate(6deg); } }
+  .beam { position: absolute; z-index: 36; height: 22px; margin-top: -11px; transform-origin: 0 50%; pointer-events: none; border-radius: 11px; border: 3px solid #16122e;
+    background: radial-gradient(circle, #f8d7ff 0 4px, transparent 5px) 4px 0 / 20px 16px repeat-x, linear-gradient(#da77f2, #9c36b5 60%, #6a1b7e);
+    box-shadow: 0 0 18px 4px rgba(190,75,219,.7); animation: shoot .45s cubic-bezier(.3,1.4,.6,1) both, wob .3s .45s ease-in-out infinite alternate; }
+  .beam::after { content: ''; position: absolute; right: -16px; top: 50%; width: 34px; height: 34px; margin-top: -17px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #f3d9fa, #be4bdb 60%, #862e9c); border: 3px solid #16122e; }
+  .beam.ice { background: linear-gradient(#fff, #a5d8ff 40%, #339af0); box-shadow: 0 0 22px 8px rgba(116,192,252,.9); height: 16px; margin-top: -8px; }
+  .beam.ice::after { background: radial-gradient(circle, #fff, #74c0fc); }
+  .beam.snap { animation: snap .4s ease-in forwards; }
+  @keyframes shoot { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes wob { to { margin-top: -14px; } }
+  @keyframes snap { to { opacity: 0; transform: var(--rot) scaleX(.1); } }
+  .quake { position: absolute; z-index: 36; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 8px solid #ffd43b; box-shadow: 0 0 30px 10px rgba(253,126,20,.8), inset 0 0 20px rgba(253,126,20,.8); pointer-events: none; animation: quake .9s ease-out forwards; }
+  @keyframes quake { from { transform: scale(.2); opacity: 1; } to { transform: scale(7); opacity: 0; } }
+  .mbanner.skill .skn { display: block; font-size: 46px; color: #ffe066; margin-top: 4px; text-shadow: 0 0 18px rgba(255,212,59,.8); animation: pop .35s ease-out; }
   @keyframes hop { 0% { transform: translateY(-26px) scale(1.25); } 60% { transform: translateY(3px) scale(.95); } }
   @keyframes bob { 50% { transform: translateY(-5px); } }
   .mbanner {
@@ -283,6 +300,11 @@
   .rv { width: 52px; text-align: right; font-size: 14px; font-weight: 900; color: #3a2e6e; }
   .lapinfo { font-size: 13px; font-weight: 800; color: #c92a2a; margin: -2px 0 4px 2px; }
   .race-tip { font-size: 12px; color: #888; margin-top: 4px; }
+  .rage { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 900; color: #7048e8; margin: 2px 0 2px 2px; }
+  .rage i { width: 22px; height: 12px; border-radius: 6px; background: #e9ecef; border: 2px solid #b197fc; }
+  .rage i.on { background: linear-gradient(#ffd43b, #fd7e14); border-color: #e8590c; }
+  .rage span { margin-left: 4px; color: #888; }
+  .rage.full span { color: #e03131; animation: gopulse .8s ease-in-out infinite; display: inline-block; }
   .players { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; justify-content: center; padding: 18px 16px; }
   .player {
     flex: 1; max-height: 120px; min-height: 0; border-radius: 20px; padding: 8px 16px 8px 18px; background: #f5f5f5; display: flex; align-items: center; gap: 22px;
@@ -484,9 +506,9 @@ const theme = () => THEMES[settings.theme] || THEMES.forest;
 /* =================== 关卡 / 棋盘 =================== */
 const TRACK = 40;
 const LEVELS = {
-  1: { name: '简单', slack: 1.4, pit: [28], stuck: [11], wind: [35] },
-  2: { name: '普通', slack: 1.25, pit: [14, 28], stuck: [11, 34], wind: [35] },
-  3: { name: '挑战', slack: 1.1, pit: [5, 14, 28], stuck: [11, 34], wind: [19, 35] },
+  1: { name: '简单', rage: 3, slack: 1.4, pit: [28], stuck: [11], wind: [35] },
+  2: { name: '普通', rage: 3, slack: 1.25, pit: [14, 28], stuck: [11, 34], wind: [35] },
+  3: { name: '挑战', rage: 2, slack: 1.1, pit: [5, 14, 28], stuck: [11, 34], wind: [19, 35] },
 };
 const BOOSTS = [8, 20, 32];
 const JUMPS = { 16: 22, 25: 31 };
@@ -918,7 +940,7 @@ function newGame() {
   players.forEach(p => { for (let k = 0; k < planesPer; k++) planes.push({ id: p.idx + '-' + k, owner: p.idx, n: k + 1, pos: 0, frozen: 0 }); });
   const expRounds = planesPer * TURNS_PER_PLANE;
   const bossLen = Math.round(BOSS_AVG * expRounds * L.slack), laps = Math.ceil(bossLen / TRACK);
-  S = { players, planes, planesPer, turn: 0, round: 1, monster: 0, bossLen, laps, monStart: laps * TRACK - bossLen, phase: 'roll', dice: null, bonus: 0, shield: 0, monSleep: 0, elapsed: 0, running: false, busy: false, over: false, log: [] };
+  S = { players, planes, planesPer, turn: 0, round: 1, monster: 0, bossLen, laps, monStart: laps * TRACK - bossLen, phase: 'roll', dice: null, bonus: 0, shield: 0, monSleep: 0, rage: 0, elapsed: 0, running: false, busy: false, over: false, log: [] };
   log(`${theme().monster} ${theme().monsterName}要去抢${theme().homeName}了！大家一起把飞机开回家！`);
 }
 const cur = () => S.players[S.turn];
@@ -976,7 +998,7 @@ function movableIds() { return S.phase === 'pick' ? new Set(S.planes.filter(canM
 function tokenHTML(pl, can, inert) {
   const o = S.players[pl.owner];
   const mine = !inert && !S.over && S.phase !== 'monster' && pl.owner === S.turn && pl.pos > 0 && pl.pos < TRACK;
-  return `<div class="tk ${can ? 'can' : ''} ${mine ? 'mine' : ''} ${pl.id === S.movingId ? 'moving' : ''} ${pl.frozen ? 'frozen' : ''}" ${inert ? '' : `data-act="pick" data-id="${pl.id}"`} style="--pc:${o.color}"><span class="rd">${o.ride}</span><i class="fc">${o.avatar}</i><b>${pl.n}</b><em class="nm">${esc(o.name)}</em></div>`;
+  return `<div class="tk ${can ? 'can' : ''} ${mine ? 'mine' : ''} ${pl.id === S.movingId ? 'moving' : ''} ${pl.id === S.grabId ? 'grabbed' : ''} ${pl.frozen ? 'frozen' : ''}" ${inert ? '' : `data-act="pick" data-id="${pl.id}"`} style="--pc:${o.color}"><span class="rd">${o.ride}</span><i class="fc">${o.avatar}</i><b>${pl.n}</b><em class="nm">${esc(o.name)}</em></div>`;
 }
 const planeName = pl => { const o = S.players[pl.owner]; return `${esc(o.name)} 的 ${o.ride}${pl.n} 号`; };
 function renderTokens() {
@@ -1003,7 +1025,7 @@ function renderTokens() {
     tks.innerHTML = arr.map(pl => tokenHTML(pl, can.has(pl.id) && pl.owner === mine)).join('');
   });
   const mc = $('#' + mloc);
-  if (mc) mc.insertAdjacentHTML('beforeend', `<div class="mon"><b></b>${T.monster}<i>BOSS</i></div>`);
+  if (mc) mc.insertAdjacentHTML('beforeend', `<div class="mon ${!S.over && S.rage >= rageMax() - 1 ? 'charged' : ''}"><b></b>${T.monster}<i>BOSS</i></div>`);
   const nHome = S.planes.filter(p => p.pos >= TRACK).length;
   $('#fincnt').textContent = `已到家 ${nHome} / ${S.planes.length}`;
   const hangar = S.planes.filter(p => p.pos === 0), home = S.planes.filter(p => p.pos >= TRACK);
@@ -1037,6 +1059,7 @@ function renderSide() {
       <div class="race-row"><span class="rl">✈️ 我们的队伍</span><div class="bar"><div class="fill team" style="width:${team * 100}%"></div></div><span class="rv">${Math.round(team * 100)}%</span></div>
       <div class="race-row mrow"><span class="rl">${T.monster} ${T.monsterName}</span><div class="bar"><div class="fill monf" style="width:${mon * 100}%"></div></div><span class="rv">差${monLeft()}步</span></div>
       <div class="lapinfo">${T.monster} 要跑 <b>${S.laps}</b> 圈 · 现在第 <b>${monLap()}</b> 圈</div>
+      <div class="rage ${S.rage >= rageMax() - 1 ? 'full' : ''}">⚡ 大招能量 ${[...Array(rageMax())].map((_, i) => `<i class="${i < S.rage ? 'on' : ''}"></i>`).join('')}<span>${S.rage >= rageMax() - 1 ? '下一轮放大招！' : '攒满就放大招'}</span></div>
       <div class="race-tip">${T.monsterName}走到${T.homeName}之前，所有飞机回家就过关！<span style="color:#e03131;font-weight:900">⚠️红格 = 它下一轮可能踩到</span></div>${S.shield || S.monSleep ? `<div>${S.shield ? `<span class="stat" style="background:#e7f5ff;color:#1c7ed6">🛡️ 护盾 ×${S.shield}</span>` : ''}${S.monSleep ? `<span class="stat" style="background:#f3f0ff;color:#7048e8">😴 ${T.monsterName}在睡觉</span>` : ''}</div>` : ''}
     </div>
     <div class="card players">${tiles}</div>`;
@@ -1103,6 +1126,7 @@ async function padRoll(p, v) {
   SND.drum(0); SND.boost();
   const st = $('#stage'); st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
   const res = pad.querySelector('.pres');
+  if (!res) return;
   res.style.visibility = '';
   res.innerHTML = `掷出<b>${v}</b>${S.bonus ? `<span style="color:#2f9e44">+${S.bonus}</span>` : ''}！<small>${S.planes.some(canMove) ? `走 ${v + S.bonus} 步：点一架亮起来的飞机 ✨` : '⛓️ 飞机都被困住了，这回合跳过'}</small>`;
   await sleep(1300);
@@ -1180,9 +1204,9 @@ function ask(player, ctx) {
 
 /* =================== 游戏流程 =================== */
 async function onRoll() {
-  if (!S || S.busy || S.phase !== 'roll' || S.over) return;
+  if (!S || S.busy || S.phase !== 'roll' || S.over || ov.classList.contains('on')) return;
   S.busy = true;
-  const p = cur(); S.bonus = 0;
+  const g = S, p = cur(); S.bonus = 0;
   if (settings.kidEveryTurn && p.role === 'kid') {
     const ok = await ask(p, { tag: '🔥 热身题', reward: '这次多走 1 格', penalty: '没关系，照常掷骰子' });
     if (ok) S.bonus = 1;
@@ -1191,6 +1215,7 @@ async function onRoll() {
   const v = R(1, 6);
   if (p.luck) { S.bonus += p.luck; p.luck = 0; }
   await padRoll(p, v);
+  if (S !== g) return;
   S.dice = v;
   log(`${p.avatar} ${esc(p.name)} 掷出了 ${S.dice}${S.bonus ? `（+${S.bonus} 奖励）` : ''}`);
   renderSide();
@@ -1210,6 +1235,7 @@ async function onPick(id) {
   await move(pl, steps);
   await land(pl, p);
   if (S.over) return;
+  if (pl.pos > 0 && pl.pos < TRACK && planeLoc(pl.pos) === monLoc()) { await bumpBoss(pl); if (S.over) return; }
   await nextTurn();
 }
 async function move(pl, n, ms = 380) {
@@ -1337,6 +1363,97 @@ async function monsterTurn() {
   if (steps === 0) { S.monProg = ''; $('#stage').classList.remove('monturn'); log(`💤 ${T.monsterName}掷出瞌睡，这一轮没有动`); render(); return; }
   log(`${T.monster} ${T.monsterName}掷出 ${steps}，走了 ${steps} 步`);
   await monsterStep(steps);
+  if (S.over) return;
+  S.rage++; render();
+  if (S.rage >= rageMax()) { S.rage = 0; await bossSkill(); }
+}
+/* BOSS 大招：每走几轮攒满能量放一次；撞上 BOSS 也会被触手抓住 */
+const rageMax = () => LEVELS[settings.level].rage;
+const ringDist = (a, b) => { const d = Math.abs(a - b) % TRACK; return Math.min(d, TRACK - d); };
+const bossCell = () => monAbs() % TRACK;
+const outerPlanes = () => S.planes.filter(pl => pl.pos > 0 && pl.pos < LANE0);
+const nearBoss = list => list.slice().sort((x, y) => ringDist(x.pos, bossCell()) - ringDist(y.pos, bossCell()) || y.pos - x.pos)[0];
+const BOSS_SKILLS = [
+  { id: 'grab', w: 3, icon: '🐙', name: '触手拉拽', desc: '伸出长长的触手，把离它最近的飞机拉回 4 格！', say: '它伸出长长的触手，要把飞机拉回去！快答题挣脱！', ok: () => outerPlanes().length },
+  { id: 'freeze', w: 2, icon: '❄️', name: '冰冻吐息', desc: '跑在最前面的飞机被冻住，下一轮不能动！', say: '跑在最前面的飞机被冻住，下一轮不能动！', ok: () => outerPlanes().some(pl => !pl.frozen) },
+  { id: 'quake', w: 2, icon: '💥', name: '震地波', desc: '它身边 4 格内的飞机，全部后退 2 格！', say: '它身边的飞机，全部后退 2 格！', ok: () => outerPlanes().some(pl => ringDist(pl.pos, bossCell()) <= 4) },
+  { id: 'dash', w: 1, icon: '💨', name: '狂暴冲刺', desc: '它一下子多冲 2 步！', say: '它一下子多冲 2 步！', ok: () => monLeft() > 8 },
+];
+const skillSay = (T, sk) => `${T.monsterName}放大招啦！${sk.name}！${sk.say}`;
+const bumpSay = T => `撞上${T.monsterName}了！它伸出触手抓住了飞机！快答题挣脱！`;
+function stagePt(el) {
+  const st = $('#stage'), sr = st.getBoundingClientRect(), k = sr.width / st.offsetWidth, r = el.getBoundingClientRect();
+  return [(r.left + r.width / 2 - sr.left) / k, (r.top + r.height / 2 - sr.top) / k];
+}
+const tokEl = pl => document.querySelector(`.cell .tk[data-id="${pl.id}"]`);
+function aimBeam(b, pl) {
+  const m = $('.mon'), t = tokEl(pl); if (!m || !t) return;
+  const [x1, y1] = stagePt(m), [x2, y2] = stagePt(t), len = Math.max(20, Math.hypot(x2 - x1, y2 - y1) - 16);
+  const rot = `rotate(${Math.atan2(y2 - y1, x2 - x1)}rad)`;
+  Object.assign(b.style, { left: x1 + 'px', top: y1 + 'px', width: len + 'px', transform: rot }); b.style.setProperty('--rot', rot);
+}
+function shootBeam(pl, cls = '') {
+  const b = document.createElement('div'); b.className = 'beam ' + cls;
+  $('#stage').appendChild(b); aimBeam(b, pl); return b;
+}
+async function dropBeam(b, snap) {
+  if (snap) { b.classList.add('snap'); await sleep(400); }
+  b.remove();
+}
+function stageShake() { const st = $('#stage'); st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake'); }
+async function skillBanner(T, title, sk, say) {
+  const st = $('#stage'), d = document.createElement('div');
+  st.classList.add('monturn');
+  d.className = 'mbanner roll skill';
+  d.innerHTML = `<div><span class="bi">${T.monster}</span>${title}<span class="skn">${sk.icon} ${sk.name}</span><small>${sk.desc}</small></div>`;
+  st.appendChild(d); SND.roar(); stageShake();
+  if (settings.autoRead) speak(say);
+  await sleep(2600); d.remove(); st.classList.remove('monturn', 'shake');
+}
+async function tentacle(pl, n) {
+  const T = theme(), owner = S.players[pl.owner];
+  S.grabId = pl.id; renderTokens();
+  const b = shootBeam(pl); SND.stomp(); SND.bad(); stageShake();
+  await sleep(1400);
+  const ok = await ask(owner, { tag: '🐙 挣脱触手', intro: `${T.monster} ${T.monsterName}的触手抓住了 ${planeName(pl)}！${owner.avatar} ${esc(owner.name)} 答对就能挣脱！`, reward: '挣脱成功，飞机没事', penalty: `被拉回 ${n} 格` });
+  aimBeam(b, pl);
+  if (ok) { log(`💪 ${planeName(pl)}挣脱了触手！`); S.grabId = null; renderTokens(); SND.good(); await dropBeam(b, true); return; }
+  if (await useShield('触手')) { S.grabId = null; renderTokens(); await dropBeam(b, true); return; }
+  log(`🐙 ${planeName(pl)}被触手拉回 ${n} 格`);
+  S.movingId = pl.id;
+  for (let i = 0; i < n && pl.pos > 0; i++) { pl.pos--; renderTokens(); aimBeam(b, pl); SND.step(); await sleep(330); }
+  await sleep(300);
+  S.grabId = null; S.movingId = null; await dropBeam(b, false); render();
+}
+async function bossSkill(forced) {
+  const T = theme(), list = BOSS_SKILLS.filter(x => x.ok());
+  if (!list.length) return;
+  let r = Math.random() * list.reduce((a, x) => a + x.w, 0), sk = list[0];
+  for (const x of list) { if ((r -= x.w) < 0) { sk = x; break; } }
+  if (forced) sk = BOSS_SKILLS.find(x => x.id === forced);
+  log(`${T.monster} ${T.monsterName}放大招：${sk.icon} ${sk.name}`);
+  S.phase = 'monster'; render();
+  await skillBanner(T, `${T.monsterName}放大招！`, sk, skillSay(T, sk));
+  if (sk.id === 'grab') await tentacle(nearBoss(outerPlanes()), 4);
+  else if (sk.id === 'freeze') {
+    const pl = outerPlanes().filter(x => !x.frozen).sort((a, b) => b.pos - a.pos)[0];
+    const b = shootBeam(pl, 'ice'); SND.bad(); await sleep(1200);
+    if (!(await useShield(sk.name))) { pl.frozen = 1; log(`❄️ ${planeName(pl)}被冻住，下一轮不能动`); }
+    renderTokens(); await sleep(700); await dropBeam(b, true);
+  } else if (sk.id === 'quake') {
+    const m = $('.mon');
+    if (m) { const [x, y] = stagePt(m); for (let i = 0; i < 3; i++) { const q = document.createElement('div'); q.className = 'quake'; Object.assign(q.style, { left: x + 'px', top: y + 'px', animationDelay: i * .18 + 's' }); $('#stage').appendChild(q); setTimeout(() => q.remove(), 1400); } }
+    SND.stomp(); SND.roar(); stageShake(); await sleep(1000);
+    const hit = outerPlanes().filter(pl => ringDist(pl.pos, bossCell()) <= 4);
+    if (!(await useShield(sk.name))) for (const pl of hit) { log(`💥 ${planeName(pl)}被震退 2 格`); await move(pl, -2, 260); }
+  } else if (sk.id === 'dash') await monsterStep(2);
+  render();
+}
+async function bumpBoss(pl) {
+  const T = theme();
+  S.phase = 'monster'; render();
+  await skillBanner(T, `撞上${T.monsterName}了！`, { ...BOSS_SKILLS[0], desc: '触手一把抓住撞上来的飞机，要拉回 3 格！' }, bumpSay(T));
+  await tentacle(pl, 3);
 }
 /* BOSS 骰子：大点数（0 = 💤）；它要绕好几圈，难度决定总路程 */
 function monFaces() { return BOSS_FACES; }
@@ -1371,7 +1488,7 @@ async function monRoll(T, faces, steps) {
   S.monProg = steps ? `掷出 ${steps}！` : '掷出 💤'; renderSide();
   await sleep(2300); d.remove();
 }
-const monIntroSay = T => `小心！大魔王${T.monsterName}来了！每一轮大家走完，它就会往前冲。它先到${T.homeName}，我们就输了！被它踩到的飞机要后退 3 格，答错题它也会多走 1 步。红色格子是危险区，快躲开！`;
+const monIntroSay = T => `小心！大魔王${T.monsterName}来了！每一轮大家走完，它就会往前冲。它先到${T.homeName}，我们就输了！被它踩到的飞机要后退 3 格，答错题它也会多走 1 步。它还会攒能量放大招，用触手把飞机拉回去！红色格子是危险区，快躲开！`;
 const rollSay = T => `${T.monsterName}要掷骰子了！`;
 const goSay = (T, n) => `${T.monsterName}出动了！要往前冲 ${n} 步！`;
 const sleepSay = T => `${T.monsterName}还在呼呼大睡，这一轮没有动！`;
@@ -1383,7 +1500,7 @@ const perilSay = T => `危险！${T.monsterName}快到${T.homeName}了！大家�
 function monIntro() {
   const T = theme(), f = BOSS_FACES.filter(x => x);
   return showCard({ tag: '👿 BOSS 来袭', icon: T.monster, color: '#e03131', title: `小心大魔王：${T.monsterName}！`,
-    text: `每轮大家都走完，它也要<b style="color:#e03131">掷 BOSS 骰子</b>，往前冲 <b style="color:#e03131">${Math.min(...f)}～${Math.max(...f)} 步</b>（掷到 💤 就睡一轮）。<br>它要绕棋盘跑 <b style="color:#e03131">${S.laps} 圈</b>，先到${T.homeName}，我们就输了！<br>被它踩到的飞机要<b style="color:#e03131">后退 3 格</b>；答错题它也多走 1 步。<br><span style="color:#e03131">⚠️ 红色格子是危险区，快躲开！</span>`, say: monIntroSay(T) });
+    text: `每轮大家都走完，它也要<b style="color:#e03131">掷 BOSS 骰子</b>，往前冲 <b style="color:#e03131">${Math.min(...f)}～${Math.max(...f)} 步</b>（掷到 💤 就睡一轮）。<br>它要绕棋盘跑 <b style="color:#e03131">${S.laps} 圈</b>，先到${T.homeName}，我们就输了！<br>被它踩到的飞机要<b style="color:#e03131">后退 3 格</b>；答错题它也多走 1 步。<br>⚡ 它每走 ${rageMax()} 轮攒满能量，就放<b style="color:#e03131">大招</b>：🐙 触手拉拽 / ❄️ 冰冻 / 💥 震地波 / 💨 冲刺。撞上它也会被触手抓住，答对题才能挣脱！<br><span style="color:#e03131">⚠️ 红色格子是危险区，快躲开！</span>`, say: monIntroSay(T) });
 }
 async function turnBanner(p) {
   const st = $('#stage'), d = document.createElement('div');
@@ -1534,7 +1651,7 @@ function openMenu() {
   if (S) S.running = false;
   const T = theme();
   openModal(`<div class="mcard menu"><h2>⚙️ 菜单</h2>
-    <div class="rules">🎯 <b>目标</b>：${T.monsterName}走到${T.homeName}之前，全部飞机回家。<br>⭐ 踩到才答题：答对前进 2 格，答错${T.monsterName}前进 1 步。<br>${T.boost} ${T.boostName}：再前进 3 格。　${T.jump} ${T.jumpName}：抄近路飞 6 格。<br>🎁 奇遇：抽一张卡，大多是好事，也可能有小意外。<br>${T.trap} ${T.trapName}：队友答题救援，失败后退 3 格。<br>${T.stuck} ${T.stuckName}：停一轮。　${T.wind} ${T.windName}：被吹回 2~4 格。<br>🛡️ 护盾：遇到坏事自动挡一次。<br>🎁 掷出的点数可以送给任何队友。<br>${T.monster} 被${T.monsterName}踩到的飞机后退 3 格。</div>
+    <div class="rules">🎯 <b>目标</b>：${T.monsterName}走到${T.homeName}之前，全部飞机回家。<br>⭐ 踩到才答题：答对前进 2 格，答错${T.monsterName}前进 1 步。<br>${T.boost} ${T.boostName}：再前进 3 格。　${T.jump} ${T.jumpName}：抄近路飞 6 格。<br>🎁 奇遇：抽一张卡，大多是好事，也可能有小意外。<br>${T.trap} ${T.trapName}：队友答题救援，失败后退 3 格。<br>${T.stuck} ${T.stuckName}：停一轮。　${T.wind} ${T.windName}：被吹回 2~4 格。<br>🛡️ 护盾：遇到坏事自动挡一次。<br>🎁 掷出的点数可以送给任何队友。<br>${T.monster} 被${T.monsterName}踩到的飞机后退 3 格；撞上它会被触手抓住，答对题才能挣脱。<br>⚡ ${T.monsterName}攒满能量会放大招：触手拉拽、冰冻、震地波、冲刺。</div>
     <button class="btn btn-go" data-act="resume">▶ 继续游戏</button>
     <button class="btn b-blue" data-act="again">🔁 重新开始本关</button>
     <button class="btn b-gray" data-act="setup">🏠 返回设置</button></div>`);
